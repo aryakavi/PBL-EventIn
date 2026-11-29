@@ -5,7 +5,7 @@ if (!isset($_SESSION['user'])) {
 }
 require __DIR__ . '/../../includes/icons.php';
 require_once __DIR__ . '/../../includes/qr.php';
-require_once __DIR__.'/../../includes/data.php';
+require_once __DIR__ . '/../../includes/data.php';
 
 /**
  * Variabel yang dikirim dari index.php
@@ -39,8 +39,12 @@ foreach ($daftarTiket as $t) {
         $t['waktu_checkin'] !== null
     ) {
         $status = 'selesai';
+    } else if ($t['status_bayar'] == 'Ditolak') {
+        $status = 'ditolak';
     } else if (strtotime($t['tanggal_selesai']) < time() && $t['waktu_checkin'] === null) {
-        $status = 'batal';
+        $status = 'kadaluarsa';
+    } else if ($t['status_bayar'] == 'Menunggu') {
+        $status = 'menunggu';
     } else {
         $status = 'aktif';
     }
@@ -64,7 +68,7 @@ foreach ($daftarTiket as $t) {
 }
 
 $daftarTiket = $tiketTampilan;
-$jmlStatus = ['aktif' => 0, 'selesai' => 0, 'batal' => 0];
+$jmlStatus = ['aktif' => 0, 'selesai' => 0, 'ditolak' => 0, 'kadaluarsa'=>0, 'menunggu' => 0];
 foreach ($daftarTiket as $t) {
     $jmlStatus[$t['status']]++;
 }
@@ -106,8 +110,10 @@ foreach ($daftarTiket as $t) {
         <div class="ticket-toolbar">
             <div class="ticket-tabs">
                 <button type="button" class="ticket-tab is-active" data-status-tab="aktif">Aktif (<?= $jmlStatus['aktif'] ?>)</button>
+                <button type="button" class="ticket-tab" data-status-tab="menunggu">Menunggu (<?= $jmlStatus['menunggu'] ?>)</button>
                 <button type="button" class="ticket-tab" data-status-tab="selesai">Telah Selesai (<?= $jmlStatus['selesai'] ?>)</button>
-                <button type="button" class="ticket-tab" data-status-tab="batal">Dibatalkan (<?= $jmlStatus['batal'] ?>)</button>
+                <button type="button" class="ticket-tab" data-status-tab="ditolak">Ditolak (<?= $jmlStatus['ditolak'] ?>)</button>
+                <button type="button" class="ticket-tab" data-status-tab="kadaluarsa">Kadaluarsa (<?= $jmlStatus['kadaluarsa'] ?>)</button>
             </div>
 
             <div class="ticket-filters">
@@ -119,9 +125,9 @@ foreach ($daftarTiket as $t) {
                 </div>
                 <select class="filter-select ticket-cat-select" aria-label="Filter Kategori" data-ticket-cat>
                     <option value="">Semua Kategori</option>
-                 <?php foreach ($categories as $c) {?>
-                    <option value="<?= strtolower($c['nama_kategori']) ?>"><?= $c['nama_kategori'] ?></option>
-                 <?php } ?>
+                    <?php foreach ($categories as $c) { ?>
+                        <option value="<?= strtolower($c['nama_kategori']) ?>"><?= $c['nama_kategori'] ?></option>
+                    <?php } ?>
                 </select>
             </div>
         </div>

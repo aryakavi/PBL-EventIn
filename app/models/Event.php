@@ -93,13 +93,13 @@ class Event
 
     public function getEventByIdUkm(int $idUkm)
     {
-        $sql="SELECT e.nama_event, e.id_event FROM events e
+        $sql = "SELECT e.nama_event, e.id_event FROM events e
         INNER JOIN admin_ukm ak on e.id_pembuat= ak.id_admin_ukm
         INNER JOIN ukm u on ak.id_ukm = u.id_ukm
         WHERE u.id_ukm = :id_ukm";
-        $stmt=$this->pdo->prepare($sql);
+        $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            'id_ukm'=>$idUkm
+            'id_ukm' => $idUkm
         ]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -252,5 +252,14 @@ class Event
                 "message" => "Gagal menambahkan event. Silakan coba lagi."
             ];
         }
+    }
+    public function getIdEventByIdTiket(int $id_tiket)
+    {
+        $sql = "SELECT id_event FROM tiket WHERE id_tiket = :id_tiket";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            "id_tiket" => $id_tiket
+        ]);
+        return (int) $stmt->fetchColumn();
     }
 }

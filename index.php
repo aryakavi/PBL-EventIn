@@ -149,7 +149,7 @@ if ($page === 'detail_event') {
 if ($page === 'pembayaran') {
     require_once __DIR__ . '/app/controllers/PembayaranController.php';
 
-    $pembayaranController = new Pembayaran($pdo);
+    $pembayaranController = new PembayaranController($pdo);
 
     $dataPembayaran = $pembayaranController->fetchHalamanPembayaran(
         (int) $_POST['id_event']
@@ -157,6 +157,7 @@ if ($page === 'pembayaran') {
 
     $ringkasanPesanan = $dataPembayaran['ringkasanPesanan'];
     $rekInfo = $dataPembayaran['rekInfo'];
+    $event = $dataPembayaran['event'];
 
     require __DIR__ . '/app/views/pembayaran.php';
     exit;
@@ -166,6 +167,11 @@ if ($page === 'konfirmasi_pembayaran') {
     require_once __DIR__ . '/app/controllers/PendaftaranController.php';
     $daftarController = new PendaftaranController($pdo);
     $result = $daftarController->pesanTiket($_POST['id_event'], $_SESSION['user']['id_pengguna'], $_POST['status']);
+    if (isset($result['status']) && $result['status'] == 'Menunggu') {
+        require __DIR__ . '/app/controllers/PembayaranController.php';
+        $pembayaranController = new PembayaranController($pdo);
+        $result = $pembayaranController->addPembayaran($result['id_tiket']);
+    }
     require __DIR__ . '/app/views/konfirmasi-pembayaran.php';
 }
 
@@ -204,19 +210,16 @@ if ($page === 'admin/tambah-event') {
     exit;
 }
 
+if ($page=='admin/konfirmasi_pembayaran' && $_SERVER['REQUEST_METHOD']=='POST') {
+     require_once __DIR__.'/app/controllers/PembayaranController.php';
+    $pembayaranController= new PembayaranController($pdo);
+    $pembayaranController->konfirmasiPembayaran($_POST['id_tiket'], filter_var($_POST['terima'], FILTER_VALIDATE_BOOLEAN));
+}
+
 if ($page === 'admin/pembayaran') {
-    if (!isset($_SESSION['user'])) {
-        header('Location: ?page=login');
-        exit;
-    }
-
-    if ($_SESSION['user']['role'] !== 'admin') {
-        http_response_code(403);
-        header('Location: ./');
-        exit;
-    }
-
-    require __DIR__ . '/app/views/admin/pembayaran.php';
+    require_once __DIR__.'/app/controllers/PembayaranController.php';
+    $pembayaranController= new PembayaranController($pdo);
+    $pembayaranController->fetchPembayaranAdmin((int)$_SESSION['user']['id_ukm']);
     exit;
 }
 
@@ -231,8 +234,8 @@ if ($page === 'admin/qr') {
         header('Location: ./');
         exit;
     }
-    require_once __DIR__.'/app/controllers/PendaftaranController.php';
-    $pendaftaranController=new PendaftaranController($pdo);
+    require_once __DIR__ . '/app/controllers/PendaftaranController.php';
+    $pendaftaranController = new PendaftaranController($pdo);
     $pendaftaranController->fetchHalamanQr($_SESSION['user']['id_ukm']);
     exit;
 }

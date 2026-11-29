@@ -50,7 +50,7 @@
   var qrisBox = document.getElementById("qris-box");
   var rekBox = document.getElementById("rek-box");
   var uploadBukti = document.getElementById("upload-bukti");
-  var fileInput = document.getElementById("bukti_bayar");
+  var fileInput = document.getElementById("bukti");
 
   if (!options.length) {
     return;
@@ -89,7 +89,7 @@
 
 // 4. Preview nama file bukti pembayaran (halaman pembayaran)
 (function () {
-  var fileInput = document.getElementById("bukti_bayar");
+  var fileInput = document.getElementById("bukti");
   var fileLabel = document.getElementById("file-label-text");
 
   if (!fileInput || !fileLabel) {

@@ -19,7 +19,7 @@ $base = '../../';
  * @var array|null $ikonStatus
  */
 
-$peserta   = $pembayaranPeserta;
+// $peserta   = $pembayaranPeserta;
 $transaksi = $transaksiKonfirmasi;
 $emailPeserta = $transaksi['email'] ?? 'mahasiswa@polinema.ac.id';
 
@@ -27,14 +27,14 @@ $emailPeserta = $transaksi['email'] ?? 'mahasiswa@polinema.ac.id';
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-if (!isset($_SESSION['user'])) {
-    $_SESSION['user'] = [
-        'id_pengguna' => 1,
-        'nama'        => $pembayaranPeserta['nama'],
-        'email'       => '',
-        'role'        => $pembayaranPeserta['role'],
-    ];
-}
+// if (!isset($_SESSION['user'])) {
+//     $_SESSION['user'] = [
+//         'id_pengguna' => 1,
+//         'nama'        => $pembayaranPeserta['nama'],
+//         'email'       => '',
+//         'role'        => $pembayaranPeserta['role'],
+//     ];
+// }
 
 // Status simulasi aktif: 'gagal' | 'menunggu' | 'sukses'
 $status = strtolower($_POST['status']);

@@ -4,6 +4,7 @@ if (!isset($_SESSION['user'])) {
     header('Location: ?page=login');
     exit;
 }
+// var_dump($event);
 $activeNav = 'tiket';
 $base = '../../';
 
@@ -47,10 +48,9 @@ if (session_status() === PHP_SESSION_NONE) {
 </head>
 
 <body data-midtrans="<?= $isMidtrans ? 'true' : 'false' ?>">
-
+    
     <!-- Navbar Peserta -->
     <?php require __DIR__ . '/../../includes/navbar.php'; ?>
-
     <!-- Konten Utama Pembayaran -->
     <main class="payment-container">
         <!-- Stepper -->
@@ -72,7 +72,7 @@ if (session_status() === PHP_SESSION_NONE) {
             <div class="checkout-left">
                 <section class="checkout-card">
                     <h2 class="checkout-card-title">Pilih Metode Pembayaran</h2>
-                    
+
                     <div class="method-list">
                         <!-- Opsi 1: Transfer Bank Terbuka -->
                         <label class="method-option is-selected" data-method="upload">
@@ -81,7 +81,7 @@ if (session_status() === PHP_SESSION_NONE) {
                                     <span class="method-badge">Upload</span>
                                     <span class="method-name">Upload Bukti Pembayaran</span>
                                 </div>
-                                <input type="radio" name="metode" value="bank" class="method-radio" checked>
+                                <input type="radio" name="metode" value="Upload" class="method-radio" checked>
                             </div>
                         </label>
 
@@ -143,9 +143,9 @@ if (session_status() === PHP_SESSION_NONE) {
                     </section>
                     <section class="checkout-card" id="upload-bukti">
                         <h2 class="checkout-card-title">Upload Bukti Pembayaran</h2>
-                        <label for="bukti_bayar" class="file-input-box">
+                        <label for="bukti" class="file-input-box">
                             <span id="file-label-text">Upload File</span>
-                            <input type="file" id="bukti_bayar" name="bukti_bayar" accept="image/*,.pdf" hidden>
+                            <input type="file" id="bukti" name="bukti" accept="image/*,.pdf" hidden>
                         </label>
                     </section>
                 <?php endif; ?>
@@ -176,7 +176,8 @@ if (session_status() === PHP_SESSION_NONE) {
                         <strong>Total Pembayaran</strong>
                         <strong class="total-amount">Rp.<?= e(format_angka($ringkasan['total'])) ?></strong>
                     </div>
-
+                    <input type="hidden" value="Menunggu" name="status">
+                    <input type="hidden" value="<?= $event['id_event'] ?>" name="id_event">
                     <button type="submit" class="btn btn-primary btn-block">Bayar Sekarang</button>
                 </section>
             </aside>
