@@ -39,6 +39,12 @@
 
 [hidden] { display: none !important; }
 
+html, body { max-width: 100%; overflow-x: hidden; }
+
+img { max-width: 100%; }
+.catalog-thumb img,
+.event-hero-banner img { height: 100%; object-fit: cover; }
+
 html { scroll-behavior: smooth; }
 
 body {
@@ -3055,4 +3061,92 @@ html.smooth-scroll {
     max-width: 560px;
     margin: 0 auto;
     line-height: 1.6;
+}
+
+/* ==========================================================
+   Responsif Hero Beranda Rework
+   Blok tambahan di akhir agar menang atas aturan sebelumnya.
+   Navbar tidak diubah di sini.
+   ========================================================== */
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1024px) {
+    .landing-hero { padding: 56px 0; }
+    .hero-content h1 { font-size: 32px; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-grid .hero-stats { grid-template-columns: repeat(2, 1fr); }
+    .highlight-grid { grid-template-columns: 1fr; }
+
+    .partner-hero { padding: 56px 0; }
+    .partner-hero-left h2 { font-size: 30px; }
+    .partner-mini-stats { flex-wrap: wrap; }
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .event-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    .org-logos-grid { grid-template-columns: repeat(3, 1fr); }
+    .steps-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- HP ---------- */
+@media (max-width: 760px) {
+    .landing-container { padding: 0 16px; }
+    .landing-hero { padding: 40px 0; }
+    .hero-grid { gap: 24px; }
+    .hero-content h1 { font-size: 28px; }
+    .hero-content p { font-size: 13px; max-width: none; margin-bottom: 22px; }
+    .hero-buttons { gap: 10px; }
+    .hero-buttons .btn { flex: 1 1 100%; width: 100%; height: 44px; }
+    .hero-grid .hero-stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .hero-stat-card { padding: 16px 14px; gap: 2px; min-width: 0; }
+    .hero-stat-card strong { font-size: 20px; }
+    .hero-stat-card span { font-size: 11px; line-height: 1.3; }
+
+    /* Sorotan */
+    .highlight-wrap { padding-top: 36px; padding-bottom: 32px; }
+    .highlight-grid .ticket-mockup { width: 100%; }
+    .highlight-info h3 { font-size: 19px; }
+    .highlight-info .btn { width: 100%; text-align: center; }
+
+    /* Jelajah */
+    .explore-wrap { padding-bottom: 48px; }
+    .explore-heading { font-size: 19px; }
+    .explore-filter-bar { gap: 8px; }
+    .explore-filter-bar .filter-search,
+    .explore-filter-bar .filter-select,
+    .explore-filter-bar .btn { flex: 1 1 100%; width: 100%; }
+    .catalog-thumb { height: 150px; }
+
+    /* Mitra */
+    .partner-hero { padding: 40px 0; }
+    .partner-hero-left h2 { font-size: 24px; }
+    .partner-mini-stats { flex-wrap: wrap; gap: 20px; margin-top: 24px; padding-top: 20px; }
+    .partner-preview-card { padding: 16px; }
+    .preview-card-head,
+    .preview-event-top,
+    .preview-card-foot { flex-wrap: wrap; gap: 10px; }
+    .preview-feed-row { flex-wrap: wrap; gap: 6px; }
+
+    /* Fitur */
+    .features-wrap { padding-top: 40px; padding-bottom: 40px; }
+    .features-heading { font-size: 21px; }
+
+    /* Langkah */
+    .steps-band { padding: 40px 0; }
+    .steps-heading { font-size: 20px; }
+
+    /* FAQ */
+    .faq-wrap { padding-top: 36px; padding-bottom: 40px; }
+    .faq-question { padding: 14px 16px; }
+
+    /* CTA */
+    .cta-orange-banner { padding: 40px 0; }
+    .cta-orange-banner h2 { font-size: 20px; }
+}
+
+/* ---------- HP kecil ---------- */
+@media (max-width: 480px) {
+    .hero-grid .hero-stats { grid-template-columns: 1fr; }
+    .hero-content h1 { font-size: 25px; }
+    .org-logos-grid { grid-template-columns: repeat(2, 1fr); }
+    .event-cards-grid { grid-template-columns: 1fr; }
+    .partner-mini-stats > div { flex: 1 1 100%; }
 }
