@@ -21,7 +21,10 @@ $menu = [
     ['label' => 'Pembayaran', 'href' => 'admin/pembayaran',  'key' => 'pembayaran'],
     ['label' => 'Qr-Checker', 'href' => 'admin/qr',          'key' => 'qr'],
     ['label' => 'Laporan',    'href' => 'admin/laporan',     'key' => 'laporan'],
+    ['label' => 'Profil',     'href' => 'profil',      'key' => 'profil',  'mobile' => true],
 ];
+
+$menuLogout = ['label' => 'Logout', 'href' => 'logout', 'key' => 'logout'];
 
 $kpi = [
     ['label' => 'Total Event',       'nilai' => '24',           'tren' => '+4 event baru bulan ini',     'arah' => 'up'],
