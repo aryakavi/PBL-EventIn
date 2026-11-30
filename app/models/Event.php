@@ -93,7 +93,7 @@ class Event
 
     public function getEventByIdUkm(int $idUkm)
     {
-        $sql = "SELECT e.nama_event, e.id_event FROM events e
+        $sql = "SELECT e.nama_event, e.id_event, e.tanggal_mulai FROM events e
         INNER JOIN admin_ukm ak on e.id_pembuat= ak.id_admin_ukm
         INNER JOIN ukm u on ak.id_ukm = u.id_ukm
         WHERE u.id_ukm = :id_ukm";

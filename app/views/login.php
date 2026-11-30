@@ -7,13 +7,13 @@ $base = '../../';
 <html lang="id">
 
 <head>
-<?php
-$pageTitle  = 'Masuk Akun';
-$assetBase  = '../../assets';
-$pageStyles = ['style.css', 'auth.css'];
-require __DIR__ . '/../../includes/head.php';
-require __DIR__ . '/../../includes/icons.php';
-?>
+    <?php
+    $pageTitle  = 'Masuk Akun';
+    $assetBase  = '../../assets';
+    $pageStyles = ['style.css', 'auth.css'];
+    require __DIR__ . '/../../includes/head.php';
+    require __DIR__ . '/../../includes/icons.php';
+    ?>
 </head>
 
 <body class="page-auth">
@@ -26,6 +26,13 @@ require __DIR__ . '/../../includes/icons.php';
         </script>
     <?php unset($_SESSION['registerMessage']);
     }  ?>
+    <?php
+    if (isset($loginResult) && !$loginResult['success']) {
+    ?>
+        <script>
+            alert('<?= e($loginResult['message']) ?>')
+        </script>
+    <?php  } ?>
 
     <main class="auth-page">
         <div class="auth-container auth-container--login">
@@ -33,11 +40,6 @@ require __DIR__ . '/../../includes/icons.php';
                 <section class="auth-card">
                     <h1 class="auth-title">Masuk ke EventIn</h1>
                     <p class="auth-subtitle">Kelola tiket event kampus, sertifikat SKPI, dan pendaftaran kegiatan akademik Anda.</p>
-                    <?php if (isset($loginResult) && !$loginResult['success']): ?>
-                        <p class="auth-error">
-                            <?= e($loginResult['message']) ?>
-                        </p>
-                    <?php endif; ?>
 
                     <form class="auth-form" action="?page=login" method="POST">
                         <div class="field">
@@ -75,7 +77,8 @@ require __DIR__ . '/../../includes/icons.php';
                         <button class="auth-submit" type="submit">
                             Masuk Sekarang
                             <?= icon('arrow-right') ?>
-                        </button>                    </form>
+                        </button>
+                    </form>
 
                     <div class="auth-switch">
                         Belum memiliki akun?

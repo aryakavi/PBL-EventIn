@@ -13,7 +13,7 @@ $halamanAktif = $halamanAktif ?? '';
         <ul class="menu">
             <?php foreach ($menu as $item): ?>
                 <li>
-                    <a href="<?= e($item['href']) ?>"
+                    <a href="?page=<?= e($item['href']) ?>"
                        class="menu-item<?= $item['key'] === $halamanAktif ? ' is-active' : '' ?><?= !empty($item['mobile']) ? ' menu-item--mobile-only' : '' ?>">
                         <?= e($item['label']) ?>
                     </a>

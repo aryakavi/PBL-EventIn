@@ -36,4 +36,17 @@ class Ukm
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function countUkmEvent(int $id_ukm){
+        $sql = "SELECT COUNT(e.id_event) as jumlah_event FROM ukm u 
+        LEFT JOIN admin_ukm ak on u.id_ukm = ak.id_ukm
+        LEFT JOIN events e on ak.id_admin_ukm = e.id_pembuat
+        GROUP BY u.id_ukm
+        HAVING u.id_ukm=:id_ukm";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            'id_ukm'=>$id_ukm
+        ]);
+        return $stmt->fetchColumn();
+    }
 }

@@ -113,21 +113,10 @@ if ($page === 'logout') {
 }
 
 if ($page === 'admin') {
-    if (!isset($_SESSION['user'])) {
-        header('Location: ?page=login');
-        exit;
-    }
+    require_once __DIR__.'/app/controllers/DashboardController.php';
+    $dashboardController= new DashboardController($pdo);
+    $dashboardController->fetchDashboardAdmin();
 
-    $adminPages = [
-        'admin' => 'index.php',
-        'admin/event' => 'event.php',
-        'admin/pembayaran' => 'pembayaran.php'
-    ];
-
-    if (isset($adminPages[$page])) {
-        require __DIR__ . '/app/views/admin/' . $adminPages[$page];
-        exit;
-    }
 }
 
 if ($page === 'tiket') {

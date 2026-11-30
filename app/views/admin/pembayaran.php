@@ -171,7 +171,7 @@ if ($idTransaksi !== null) {
                             </div>
 
                             <div class="info-item">
-                                <span class="info-label">WAKTU TRANSFER</span>
+                                <span class="info-label">WAKTU UNGGAH</span>
                                 <span class="info-text"><?= e($transaksiAktif['waktu']) ?></span>
                             </div>
                             <div class="detail-actions">

@@ -1,5 +1,5 @@
-<?php 
-require_once __DIR__ .'/data.php';
+<?php
+require_once __DIR__ . '/data.php';
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -25,7 +25,7 @@ $user = $_SESSION['user'] ?? null;
         <span class="brand-name">EventIn</span>
     </a>
 
-    <nav class="user-nav" aria-label="Menu utama">
+    <nav class="user-nav desktop-nav" aria-label="Menu utama">
         <a href="<?= e($navAnchors['home'] ?? $base . $routes['home']) ?>" class="user-nav-link<?= $aktif('home') ?>">Beranda</a>
         <a href="<?= e($navAnchors['explore'] ?? $routes['explore']) ?>" class="user-nav-link<?= $aktif('explore') ?>">Jelajah Event</a>
         <a href="<?= e($navAnchors['partners'] ?? $routes['partners']) ?>" class="user-nav-link<?= $aktif('partners') ?>">Mitra</a>
@@ -44,8 +44,26 @@ $user = $_SESSION['user'] ?? null;
             <div class="user-menu-wrap">
                 <button class="user-menu-btn" type="button" aria-label="Menu akun" aria-expanded="false"><?= icon('menu') ?></button>
                 <div class="user-menu-dropdown" hidden>
-                    <a href="#" class="user-menu-item">Edit Profil</a>
-                    <a href="?page=logout" class="user-menu-item user-menu-item--danger">Logout</a>
+
+                    <div class="mobile-menu-links">
+                        <a href="<?= e($navAnchors['home'] ?? $base . $routes['home']) ?>" class="user-menu-item">Beranda</a>
+
+                        <a href="<?= e($navAnchors['explore'] ?? $routes['explore']) ?>" class="user-menu-item">Jelajah Event</a>
+
+                        <a href="<?= e($navAnchors['partners'] ?? $routes['partners']) ?>" class="user-menu-item">Mitra</a>
+
+                        <?php if ($login): ?>
+                            <a href="<?= e($base . $routes['tiket']) ?>" class="user-menu-item">Tiket Saya</a>
+                        <?php endif; ?>
+                    </div>
+
+                    <?php if ($login): ?>
+                        <div class="mobile-menu-divider"></div>
+
+                        <a href="#" class="user-menu-item">Edit Profil</a>
+                        <a href="?page=logout" class="user-menu-item user-menu-item--danger">Logout</a>
+                    <?php endif; ?>
+
                 </div>
             </div>
         <?php else: ?>
