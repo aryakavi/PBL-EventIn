@@ -49,4 +49,11 @@ class Ukm
         ]);
         return $stmt->fetchColumn();
     }
+
+    public function countPendaftarUkm(int $id_ukm){
+        $sql="SELECT COUNT(t.id_tiket)
+        FROM tiket t
+        INNER JOIN pengguna p on t.id_pengguna=p.id_pengguna
+        INNER JOIN ";
+    }
 }
