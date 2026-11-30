@@ -3,7 +3,7 @@ name: Deploy Website ke cPanel Rumahweb
 on:
   push:
     branches:
-      - main
+      - backend
 
 jobs:
   web-deploy:
