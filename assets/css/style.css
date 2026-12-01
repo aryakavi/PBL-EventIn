@@ -3078,8 +3078,10 @@ html.smooth-scroll {
     .highlight-grid { grid-template-columns: 1fr; }
 
     .partner-hero { padding: 56px 0; }
+    .partner-hero-grid { grid-template-columns: 1fr; }
     .partner-hero-left h2 { font-size: 30px; }
     .partner-mini-stats { flex-wrap: wrap; }
+    .partner-preview-card { width: 100%; }
     .features-grid { grid-template-columns: repeat(2, 1fr); }
     .event-cards-grid { grid-template-columns: repeat(2, 1fr); }
     .org-logos-grid { grid-template-columns: repeat(3, 1fr); }
