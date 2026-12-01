@@ -9,6 +9,11 @@ $organizer = [
     'inisial' => 'H',
 ];
 
+// Role admin aktif (prototipe). Ubah nilainya untuk simulasi role:
+//   'ketua-umum' -> menu "Admin UKM" muncul & navbar tampil "KETUA UMUM"
+//   nilai lain   -> menu "Admin UKM" disembunyikan
+$roleAdmin = 'ketua-umum';
+
 $daftarQrEvent = [
     'simposium-ai'     => 'Simposium Nasional AI',
     'workshop-nocode'  => 'Workshop No-Code App',
@@ -16,6 +21,7 @@ $daftarQrEvent = [
 ];
 
 $menu = [
+    ['label' => 'Admin UKM',  'href' => 'kelola-admin.php', 'key' => 'kelola-admin', 'role' => 'ketua-umum'],
     ['label' => 'Dashboard',  'href' => 'index.php',       'key' => 'dashboard'],
     ['label' => 'Event Saya', 'href' => 'event.php',       'key' => 'event'],
     ['label' => 'Pembayaran', 'href' => 'pembayaran.php',  'key' => 'pembayaran'],
@@ -25,6 +31,14 @@ $menu = [
 ];
 
 $menuLogout = ['label' => 'Logout', 'href' => '#', 'key' => 'logout'];
+
+$daftarAdmin = [
+    ['id' => 'ADM-001', 'nama' => 'Budi Santoso',  'nim' => '2141720001', 'ukm' => 'HMTI Polinema',    'email' => 'budimti@polinema.ac.id', 'status' => 'Aktif'],
+    ['id' => 'ADM-002', 'nama' => 'Siti Aminah',   'nim' => '2141720002', 'ukm' => 'BEM Polinema',     'email' => 'siti@polinema.ac.id',    'status' => 'Nonaktif'],
+    ['id' => 'ADM-003', 'nama' => 'Rian Pratama',  'nim' => '2141720003', 'ukm' => 'HME Polinema',     'email' => 'rian@polinema.ac.id',    'status' => 'Aktif'],
+    ['id' => 'ADM-004', 'nama' => 'Dewi Lestari',  'nim' => '2141720004', 'ukm' => 'UKM Riset',        'email' => 'dewi@polinema.ac.id',    'status' => 'Aktif'],
+    ['id' => 'ADM-005', 'nama' => 'Ahmad Dani',    'nim' => '2141720005', 'ukm' => 'GDSC Campus',      'email' => 'ahmad@polinema.ac.id',   'status' => 'Nonaktif'],
+];
 
 $kpi = [
     ['label' => 'Total Event',       'nilai' => '24',           'tren' => '+4 event baru bulan ini',     'arah' => 'up'],

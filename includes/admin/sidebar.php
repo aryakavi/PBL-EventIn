@@ -5,6 +5,7 @@ if (!function_exists('e')) {
 
 $menu = $menu ?? [];
 $menuLogout = $menuLogout ?? null;
+$roleAdmin = $roleAdmin ?? '';
 $halamanAktif = $halamanAktif ?? '';
 ?>
 <aside class="sidebar" id="sidebar">
@@ -12,6 +13,7 @@ $halamanAktif = $halamanAktif ?? '';
     <nav>
         <ul class="menu">
             <?php foreach ($menu as $item): ?>
+                <?php if (isset($item['role']) && $item['role'] !== $roleAdmin) { continue; } ?>
                 <li>
                     <a href="<?= e($item['href']) ?>"
                        class="menu-item<?= $item['key'] === $halamanAktif ? ' is-active' : '' ?><?= !empty($item['mobile']) ? ' menu-item--mobile-only' : '' ?>">

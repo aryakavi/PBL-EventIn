@@ -794,6 +794,11 @@ ul { list-style: none; }
     margin-bottom: 0;
 }
 
+/* Grid 2 Kolom untuk Statistik Admin UKM */
+.kpi-cols-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
 /* ===== Halaman Laporan & Analitik ===== */
 .report-filters {
     display: flex;
