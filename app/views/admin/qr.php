@@ -9,13 +9,14 @@ if ($_SESSION['user']['role'] !== 'admin') {
     header('Location: ./');
     exit;
 }
+$kpiQrAsli = $kpiQr;
 require __DIR__ . '/../../../includes/admin/data.php';
+$kpiQr = $kpiQrAsli;
 require __DIR__ . '/../../../includes/icons.php';
 $halamanAktif = 'qr';
 
-$eventDipilih = isset($_POST['event']) && $_POST['event'] !== ''
-    ? (int) $_POST['event']
-    : null;
+$eventQrReq = $_POST['event'] ?? $_GET['event'] ?? '';
+$eventDipilih = $eventQrReq !== '' ? (int) $eventQrReq : null;
 // var_dump($_POST['event']);
 // if (!array_key_exists($eventDipilih, $daftarQrEvent)) {
 //     $eventDipilih = null;
@@ -60,6 +61,25 @@ $qrAktif = $eventDipilih !== null;
                 </div>
             </div>
 
+            <?php if (!empty($flash)): ?>
+                <div class="flash-absensi <?= $flash['success'] ? 'flash-ok' : 'flash-err' ?>" role="status">
+                    <?= e($flash['message']) ?>
+                    <?php if (empty($flash['success']) && !empty($flash['id_tiket'])): ?>
+                        <?php $idTiketFlash = (int) $flash['id_tiket']; ?>
+                        <div class="feed-actions">
+                            <?php foreach (['setuju' => 'Setujui manual', 'kirim_ulang' => 'Kirim ulang email', 'tolak' => 'Tolak'] as $aksi => $label): ?>
+                                <form method="POST" action="?page=admin/absensi" class="feed-action-form">
+                                    <input type="hidden" name="aksi" value="<?= e($aksi) ?>">
+                                    <input type="hidden" name="id_tiket" value="<?= $idTiketFlash ?>">
+                                    <input type="hidden" name="id_event" value="<?= e($eventDipilih) ?>">
+                                    <button type="submit" class="btn btn-outline btn-small"><?= e($label) ?></button>
+                                </form>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+
             <?php if ($qrAktif): ?>
                 <!-- Area Pemindai & Live Feed -->
                 <section class="qr-grid">
@@ -74,6 +94,7 @@ $qrAktif = $eventDipilih !== null;
                                 Arahkan QR Code peserta ke kamera untuk memindai tiket
                             </p>
                             <form method="POST" action="?page=admin/absensi" id="form-scan">
+                                <input type="hidden" name="aksi" value="scan">
                                 <input
                                     type="hidden"
                                     id="kode-qr"
@@ -84,6 +105,22 @@ $qrAktif = $eventDipilih !== null;
                                     type="hidden"
                                     name="id_event"
                                     value="<?= e($eventDipilih) ?>">
+                            </form>
+
+                            <form method="POST" action="?page=admin/absensi" class="manual-kode-form">
+                                <input type="hidden" name="aksi" value="scan">
+                                <input type="hidden" name="id_event" value="<?= e($eventDipilih) ?>">
+                                <label for="kode-manual" class="sr-only">Kode tiket</label>
+                                <input
+                                    type="text"
+                                    id="kode-manual"
+                                    name="kode_qr"
+                                    class="filter-select"
+                                    placeholder="Atau ketik kode tiket"
+                                    maxlength="100"
+                                    autocomplete="off"
+                                    required>
+                                <button type="submit" class="btn btn-primary btn-small">Proses</button>
                             </form>
                         </div>
                     </div>
@@ -100,7 +137,29 @@ $qrAktif = $eventDipilih !== null;
                                             <strong class="feed-name"><?= e($p['nama']) ?></strong>
                                             <span class="feed-time"><?= e($p['waktu']) ?></span>
                                         </div>
-                                        <span class="badge badge-success badge-small"><?= e($p['status']) ?></span>
+                                        <?php
+                                        $kelasBadge = match ($p['status']) {
+                                            'Hadir' => 'badge-success',
+                                            'Menunggu' => 'badge-warning',
+                                            default => 'badge-danger',
+                                        };
+                                        $perluAksi = in_array($p['status'], ['Menunggu', 'Kedaluwarsa'], true);
+                                        ?>
+                                        <span class="badge <?= $kelasBadge ?> badge-small">
+                                            <?= e($p['status']) ?><?= $p['status'] === 'Hadir' && $p['metode'] === 'manual' ? ' (manual)' : '' ?>
+                                        </span>
+                                        <?php if ($perluAksi): ?>
+                                            <div class="feed-actions">
+                                                <?php foreach (['setuju' => 'Setujui', 'kirim_ulang' => 'Kirim ulang', 'tolak' => 'Tolak'] as $aksi => $label): ?>
+                                                    <form method="POST" action="?page=admin/absensi" class="feed-action-form">
+                                                        <input type="hidden" name="aksi" value="<?= e($aksi) ?>">
+                                                        <input type="hidden" name="id_tiket" value="<?= (int) $p['id_tiket'] ?>">
+                                                        <input type="hidden" name="id_event" value="<?= e($eventDipilih) ?>">
+                                                        <button type="submit" class="btn btn-outline btn-small"><?= e($label) ?></button>
+                                                    </form>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </li>
                                 <?php endforeach; ?>
                             </ul>

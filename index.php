@@ -225,32 +225,66 @@ if ($page === 'admin/qr') {
     }
     require_once __DIR__ . '/app/controllers/PendaftaranController.php';
     $pendaftaranController = new PendaftaranController($pdo);
-    $pendaftaranController->fetchHalamanQr($_SESSION['user']['id_ukm']);
+    $eventQr = $_POST['event'] ?? $_GET['event'] ?? '';
+    $pendaftaranController->fetchHalamanQr(
+        $_SESSION['user']['id_ukm'],
+        $eventQr !== '' ? (int) $eventQr : null
+    );
+    exit;
+}
+
+if ($page === 'verifikasi') {
+    require_once __DIR__ . '/app/controllers/VerifikasiController.php';
+    $verifikasiController = new VerifikasiController($pdo);
+    header('Referrer-Policy: no-referrer');
+    header('Cache-Control: no-store');
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($verifikasiController->proses(
+            (string) ($_POST['token'] ?? ''),
+            $_POST['lat'] ?? null,
+            $_POST['lng'] ?? null,
+            $_POST['akurasi'] ?? null
+        ));
+        exit;
+    }
+
+    $token = (string) ($_GET['token'] ?? '');
+    $tampil = $verifikasiController->tampil($token);
+    require __DIR__ . '/app/views/verifikasi.php';
     exit;
 }
 
 if ($page === 'admin/absensi') {
-    if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    if (!isset($_SESSION['user']) || ($_SESSION['user']['role'] ?? '') !== 'admin') {
+        http_response_code(403);
+        header('Location: ?page=login');
+        exit;
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         require_once __DIR__ . '/app/controllers/AbsensiController.php';
 
         $absensiController = new AbsensiController($pdo);
+        $aksi = $_POST['aksi'] ?? 'scan';
+        $idEvent = (int) ($_POST['id_event'] ?? 0);
 
-        $result = $absensiController->absensi(
-            $_POST['kode_qr'],
-            $_POST['id_event']
-        );
-?>
-        <form id="redirectForm" action="?page=admin/qr" method="POST">
-            <input type="hidden" name="event" value="<?= htmlspecialchars($_POST['id_event']) ?>">
-        </form>
+        if ($aksi === 'scan') {
+            $result = $absensiController->absensi($_POST['kode_qr'] ?? '', $idEvent);
+        } else {
+            $result = $absensiController->aksiPetugas($aksi, (int) ($_POST['id_tiket'] ?? 0));
+        }
 
-        <script>
-            alert(<?= json_encode($result['message']) ?>);
-            document.getElementById('redirectForm').submit();
-        </script>
-<?php
+        $_SESSION['flash_absensi'] = $result;
+
+        // PRG: kembali ke halaman scan dengan event yang sama.
+        header('Location: ?page=admin/qr&event=' . $idEvent);
         exit;
     }
+
+    header('Location: ?page=admin/qr');
+    exit;
 }
 
 if ($page === 'admin/laporan') {
