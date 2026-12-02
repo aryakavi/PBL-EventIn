@@ -1,11 +1,13 @@
 <?php
 require_once __DIR__ . '/../models/Tiket.php';
 require_once __DIR__ . '/../models/Kehadiran.php';
+require_once __DIR__ . '/../models/Verifikasi.php';
 class PendaftaranController
 {
     private Tiket $tiketModel;
     private Event $eventModel;
     private Kehadiran $kehadiranModel;
+    private Verifikasi $verifikasiModel;
     private PDO $pdo;
 
     public function __construct(PDO $pdo)
@@ -13,6 +15,7 @@ class PendaftaranController
         $this->tiketModel = new Tiket($pdo);
         $this->eventModel = new Event($pdo);
         $this->kehadiranModel = new Kehadiran($pdo);
+        $this->verifikasiModel = new Verifikasi($pdo);
         $this->pdo = $pdo;
     }
 
@@ -58,8 +61,8 @@ class PendaftaranController
     public function fetchHalamanQr($id_ukm, ?int $idEvent = null)
     {
         $daftarQrEvent = $this->eventModel->getEventByIdUkm($id_ukm);
-        $this->kehadiranModel->kedaluwarsakanToken((int) $id_ukm);
-        $presensi = $this->kehadiranModel->getLatestPerUkm($id_ukm, $idEvent);
+        $this->verifikasiModel->kedaluwarsakanToken((int) $id_ukm);
+        $presensi = $this->verifikasiModel->getLatestPerUkm($id_ukm, $idEvent);
         $presensiTerkini = [];
         foreach ($presensi as $p) {
             $kata = preg_split('/\s+/', trim($p['nama']));
@@ -81,7 +84,7 @@ class PendaftaranController
         $totalHadir = 0;
         $totalPendaftar = 0;
         if ($idEvent !== null) {
-            $totalHadir = $this->kehadiranModel->hitungHadir($idEvent);
+            $totalHadir = $this->verifikasiModel->hitungHadir($idEvent);
             $totalPendaftar = $this->tiketModel->countJumlahPendaftar($idEvent);
         }
         $belumHadir = max(0, $totalPendaftar - $totalHadir);

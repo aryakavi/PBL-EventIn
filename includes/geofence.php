@@ -2,6 +2,15 @@
 
 const GEOFENCE_AKURASI_MAKS_M = 50;
 const GEOFENCE_BONUS_AKURASI_MAKS_M = 20;
+const GEOFENCE_TOLERANSI_M = 10;
+
+// Politeknik Negeri Malang: [lat, lng]
+const GEOFENCE_POLINEMA = [
+    [-7.9468370, 112.6174804],
+    [-7.9490767, 112.6157584],
+    [-7.9439953, 112.6129441],
+    [-7.9420972, 112.6136388],
+];
 
 // Ray casting. Polygon: [[lat, lng], ...]. x = lng, y = lat.
 function geofence_di_dalam(float $lat, float $lng, array $polygon): bool

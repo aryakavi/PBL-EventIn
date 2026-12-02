@@ -1,14 +1,14 @@
 <?php
-require_once __DIR__ . '/../models/Kehadiran.php';
+require_once __DIR__ . '/../models/Verifikasi.php';
 require_once __DIR__ . '/../../includes/geofence.php';
 
 class VerifikasiController
 {
-    private Kehadiran $kehadiranModel;
+    private Verifikasi $verifikasiModel;
 
     public function __construct(PDO $pdo)
     {
-        $this->kehadiranModel = new Kehadiran($pdo);
+        $this->verifikasiModel = new Verifikasi($pdo);
     }
 
     private static function tokenValid(string $token): bool
@@ -22,7 +22,7 @@ class VerifikasiController
         if (!self::tokenValid($token)) {
             return ['state' => 'tidak_valid'];
         }
-        $data = $this->kehadiranModel->getByTokenHash(hash('sha256', $token));
+        $data = $this->verifikasiModel->getByTokenHash(hash('sha256', $token));
         if (!$data) {
             return ['state' => 'tidak_valid'];
         }
@@ -46,7 +46,7 @@ class VerifikasiController
         }
 
         $hash = hash('sha256', $token);
-        $data = $this->kehadiranModel->getByTokenHash($hash);
+        $data = $this->verifikasiModel->getByTokenHash($hash);
 
         if (!$data || $data['status'] !== 'Menunggu') {
             return ['success' => false, 'kode' => 'selesai', 'message' => 'Tautan sudah dipakai atau tidak berlaku.'];
@@ -58,12 +58,9 @@ class VerifikasiController
             return ['success' => false, 'kode' => 'event_selesai', 'message' => 'Event sudah selesai.'];
         }
 
-        $polygon = json_decode((string) $data['polygon_json'], true);
-        if (!is_array($polygon)) {
-            return ['success' => false, 'kode' => 'konfigurasi', 'message' => 'Lokasi event belum dikonfigurasi. Hubungi panitia.'];
-        }
+        $polygon = GEOFENCE_POLINEMA;
 
-        $cek = geofence_cek((float) $lat, (float) $lng, (float) $akurasi, $polygon, (int) $data['toleransi_m']);
+        $cek = geofence_cek((float) $lat, (float) $lng, (float) $akurasi, $polygon, GEOFENCE_TOLERANSI_M);
 
         if (!$cek['lolos']) {
             $pesan = match ($cek['alasan']) {
@@ -74,7 +71,7 @@ class VerifikasiController
             return ['success' => false, 'kode' => $cek['alasan'], 'message' => $pesan];
         }
 
-        $ok = $this->kehadiranModel->konfirmasiLokasi(
+        $ok = $this->verifikasiModel->konfirmasiLokasi(
             $hash,
             (float) $lat,
             (float) $lng,

@@ -67,8 +67,7 @@ class Tiket
     t.*,
     kh.id_kehadiran,
     kh.id_petugas,
-    CASE WHEN kh.status = 'Hadir' THEN kh.waktu_checkin END AS waktu_checkin,
-    kh.status AS status_kehadiran,
+    kh.waktu_checkin,
     p.*,
     e.*,
     k.nama_kategori
@@ -89,37 +88,17 @@ class Tiket
 
     public function getByKodeQr($kodeQr)
     {
-        $sql = "select t.id_tiket, t.id_event, t.status_bayar, e.tanggal_selesai, e.nama_event,
-                k.status as status_kehadiran, k.waktu_checkin,
-                p.nama, p.email
+        $sql = "select t.id_tiket, t.id_event, t.status_bayar, k.waktu_checkin, e.tanggal_selesai
             from tiket t
             left join kehadiran k on k.id_tiket = t.id_tiket
             inner join events e on t.id_event = e.id_event
-            inner join pengguna p on p.id_pengguna = t.id_pengguna
-            where t.kode_qr = :kode_qr";
+            where kode_qr = :kode_qr";
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':kode_qr' => $kodeQr
         ]);
 
-        return $stmt->fetch(PDO::FETCH_ASSOC);
-    }
-
-    // Tiket hanya dikembalikan jika event-nya milik UKM admin yang bertanya.
-    public function getForAdmin(int $idTiket, int $idUkm)
-    {
-        $sql = "select t.id_tiket, t.id_event, t.status_bayar, e.nama_event,
-                p.nama, p.email, k.status as status_kehadiran
-            from tiket t
-            inner join events e on t.id_event = e.id_event
-            inner join admin_ukm ak on e.id_pembuat = ak.id_admin_ukm
-            inner join pengguna p on p.id_pengguna = t.id_pengguna
-            left join kehadiran k on k.id_tiket = t.id_tiket
-            where t.id_tiket = :id_tiket and ak.id_ukm = :id_ukm";
-
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([':id_tiket' => $idTiket, ':id_ukm' => $idUkm]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 

@@ -1,17 +1,14 @@
 <?php
-require_once __DIR__ . '/../models/Tiket.php';
-require_once __DIR__ . '/../models/Kehadiran.php';
+require_once __DIR__ . '/../models/Verifikasi.php';
 require_once __DIR__ . '/../../includes/Mailer.php';
 
 class AbsensiController
 {
-    private Tiket $tiketModel;
-    private Kehadiran $kehadiranModel;
+    private Verifikasi $verifikasiModel;
 
     public function __construct(PDO $pdo)
     {
-        $this->tiketModel = new Tiket($pdo);
-        $this->kehadiranModel = new Kehadiran($pdo);
+        $this->verifikasiModel = new Verifikasi($pdo);
     }
 
     private function gagal(string $pesan): array
@@ -50,7 +47,7 @@ class AbsensiController
             $tiket['nama'],
             $tiket['nama_event'],
             $this->linkVerifikasi($token),
-            Kehadiran::TOKEN_MENIT
+            Verifikasi::TOKEN_MENIT
         );
         $ok = (new Mailer())->kirim(
             $tiket['email'],
@@ -58,7 +55,7 @@ class AbsensiController
             'Verifikasi kehadiran: ' . $tiket['nama_event'],
             $html
         );
-        $this->kehadiranModel->setEmailStatus((int) $tiket['id_tiket'], $ok ? 'terkirim' : 'gagal');
+        $this->verifikasiModel->setEmailStatus((int) $tiket['id_tiket'], $ok ? 'terkirim' : 'gagal');
         return $ok;
     }
 
@@ -75,7 +72,7 @@ class AbsensiController
             return $this->gagal('Kode tiket kosong.');
         }
 
-        $tiket = $this->tiketModel->getByKodeQr($kodeQr);
+        $tiket = $this->verifikasiModel->getByKodeQr($kodeQr);
 
         if (!$tiket || $tiket['id_event'] != $idEvent) {
             return $this->gagal('Tiket tidak ditemukan untuk event ini.');
@@ -85,7 +82,7 @@ class AbsensiController
         if ($tiket['status_bayar'] !== 'Lunas') {
             return $this->gagal('Tiket ini belum melunasi pembayaran.');
         }
-        if ($tiket['status_kehadiran'] === 'Hadir') {
+        if ($tiket['waktu_checkin'] !== null) {
             return $this->gagal('Tiket ini sudah melakukan check-in.');
         }
         if (strtotime($tiket['tanggal_selesai']) < time()) {
@@ -93,17 +90,17 @@ class AbsensiController
         }
 
         // Sudah ada percobaan yang masih berjalan: jangan buat token baru (hindari kerja ganda).
-        if (in_array($tiket['status_kehadiran'], ['Menunggu', 'Kedaluwarsa'], true)) {
-            $pesan = $tiket['status_kehadiran'] === 'Menunggu'
+        if (in_array($tiket['status_verifikasi'], ['Menunggu', 'Kedaluwarsa'], true)) {
+            $pesan = $tiket['status_verifikasi'] === 'Menunggu'
                 ? 'Tiket ini sudah dipindai, menunggu verifikasi lokasi peserta.'
                 : 'Tautan verifikasi kedaluwarsa. Tekan "Kirim ulang email" atau setujui manual.';
             return ['success' => false, 'message' => $pesan, 'id_tiket' => $idTiket, 'nama' => $tiket['nama']];
         }
 
-        [$token, $hash] = Kehadiran::buatToken();
+        [$token, $hash] = Verifikasi::buatToken();
 
         try {
-            if (!$this->kehadiranModel->mulaiMenunggu($idTiket, $idPetugas, $hash)) {
+            if (!$this->verifikasiModel->mulaiMenunggu($idTiket, $idPetugas, $hash)) {
                 return $this->gagal('Tiket sedang diproses petugas lain.');
             }
         } catch (PDOException $e) {
@@ -131,34 +128,34 @@ class AbsensiController
             return $this->gagal('Sesi petugas tidak ditemukan.');
         }
 
-        $tiket = $this->tiketModel->getForAdmin($idTiket, $idUkm);
+        $tiket = $this->verifikasiModel->getForAdmin($idTiket, $idUkm);
         if (!$tiket) {
             return $this->gagal('Tiket tidak ditemukan.');
         }
         if ($tiket['status_bayar'] !== 'Lunas') {
             return $this->gagal('Tiket ini belum melunasi pembayaran.');
         }
-        if (!in_array($tiket['status_kehadiran'], ['Menunggu', 'Kedaluwarsa'], true)) {
+        if ($tiket['waktu_checkin'] !== null || !in_array($tiket['status_verifikasi'], ['Menunggu', 'Kedaluwarsa'], true)) {
             return $this->gagal('Status tiket tidak dapat diubah.');
         }
 
         try {
             switch ($aksi) {
                 case 'setuju':
-                    $ok = $this->kehadiranModel->setujuiManual($idTiket, $idPetugas);
+                    $ok = $this->verifikasiModel->setujuiManual($idTiket, $idPetugas);
                     return $ok
                         ? ['success' => true, 'message' => $tiket['nama'] . ' dicatat hadir (manual).']
                         : $this->gagal('Gagal menyetujui, status sudah berubah.');
 
                 case 'tolak':
-                    $ok = $this->kehadiranModel->tolak($idTiket, $idPetugas);
+                    $ok = $this->verifikasiModel->tolak($idTiket, $idPetugas);
                     return $ok
                         ? ['success' => true, 'message' => 'Check-in ' . $tiket['nama'] . ' ditolak. Tiket tetap aktif.']
                         : $this->gagal('Gagal menolak, status sudah berubah.');
 
                 case 'kirim_ulang':
-                    [$token, $hash] = Kehadiran::buatToken();
-                    if (!$this->kehadiranModel->perbaruiToken($idTiket, $hash)) {
+                    [$token, $hash] = Verifikasi::buatToken();
+                    if (!$this->verifikasiModel->perbaruiToken($idTiket, $hash)) {
                         return $this->gagal('Gagal membuat tautan baru, status sudah berubah.');
                     }
                     return $this->kirimEmail($tiket, $token)
