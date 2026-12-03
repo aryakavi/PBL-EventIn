@@ -18,6 +18,7 @@ class AuthController
         $this->userModel = new User($pdo);
         $this->eventModel = new Event($pdo);
         $this->ukmModel = new Ukm($pdo);
+        $this->adminModel = new AdminUkm($pdo);
 
         if (session_status() === PHP_SESSION_NONE) {
             session_start();

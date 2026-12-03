@@ -165,18 +165,7 @@ if ($page === 'konfirmasi_pembayaran') {
 }
 
 if ($page === 'admin/event') {
-    if (!isset($_SESSION['user'])) {
-        header('Location: ?page=login');
-        exit;
-    }
-
-    if ($_SESSION['user']['role'] !== 'admin') {
-        http_response_code(403);
-        header('Location: ./');
-        exit;
-    }
-
-    require __DIR__ . '/app/views/admin/event.php';
+    $eventController->fetchHalamanEventAdmin();
     exit;
 }
 

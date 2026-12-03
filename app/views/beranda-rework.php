@@ -7,7 +7,7 @@ $navAnchors = [
     'partners' => '#mitra',
 ];
 
-require __DIR__ . '/../../includes/data.php';
+
 ?>
 <!DOCTYPE html>
 <html lang="id" class="smooth-scroll">
@@ -39,10 +39,10 @@ require __DIR__ . '/../../includes/head.php';
             </div>
 
             <div class="hero-stats">
-                <?php foreach ($statistikHero as $st): ?>
+                <?php foreach ($stats as [$value, $label]): ?>
                     <div class="hero-stat-card">
-                        <strong><?= e($st['angka']) ?></strong>
-                        <span><?= e($st['label']) ?></span>
+                        <strong><?= e($value) ?></strong>
+                        <span><?= e($label) ?></span>
                     </div>
                 <?php endforeach; ?>
             </div>
@@ -50,6 +50,7 @@ require __DIR__ . '/../../includes/head.php';
     </div>
 
     <!-- Sorotan Minggu Ini -->
+    <?php if (!empty($featured)): ?>
     <div class="landing-container highlight-wrap">
         <div class="landing-section-head">
             <h2>Sorotan Minggu Ini</h2>
@@ -64,13 +65,13 @@ require __DIR__ . '/../../includes/head.php';
                     <span class="mockup-badge">E</span>
                 </div>
                 <div class="mockup-middle">
-                    <h3><?= e($featured['ticket_title']) ?></h3>
-                    <p><?= e($featured['ticket_meta']) ?></p>
+                    <h3><?= e($featured['nama_event']) ?></h3>
+                    <p><?= e(($featured['hari'] ?? '') . ', ' . date('d M Y', strtotime($featured['tanggal_mulai']))) ?></p>
                 </div>
                 <div class="mockup-bottom">
                     <div>
-                        <span class="mockup-owner-label">PEMILIK TIKET</span>
-                        <strong class="mockup-owner-name"><?= e($featured['ticket_owner']) ?></strong>
+                        <span class="mockup-owner-label">UKM PENYELENGGARA</span>
+                        <strong class="mockup-owner-name"><?= e($featured['singkatan']) ?></strong>
                     </div>
                     <span class="mockup-qr">QR</span>
                 </div>
@@ -78,17 +79,17 @@ require __DIR__ . '/../../includes/head.php';
 
             <!-- Deskripsi Sorotan -->
             <div class="highlight-info">
-                <h3><?= e($featured['title']) ?></h3>
-                <p><?= e($featured['desc']) ?></p>
-                <ul class="highlight-perks">
-                    <?php foreach ($featured['perks'] as $perk): ?>
-                        <li>&#10003; <?= e($perk) ?></li>
-                    <?php endforeach; ?>
-                </ul>
-                <a href="detail-event.php" class="btn btn-primary">Lihat Detail Acara</a>
+                <h3><?= e($featured['nama_event']) ?></h3>
+                <p><?= e($featured['deskripsi']) ?></p>
+                <ul class="highlight-perks"></ul>
+                <form action="<?= e($routes['daftar_event']) ?>" method="post">
+                    <input type="hidden" name="id_event" value="<?= (int)$featured['id_event'] ?>">
+                    <button type="submit" class="btn btn-primary">Lihat Detail Acara</button>
+                </form>
             </div>
         </div>
     </div>
+    <?php endif; ?>
 </section>
 
 <!-- ================= SECTION 2: JELAJAH EVENT ================= -->
@@ -125,31 +126,33 @@ require __DIR__ . '/../../includes/head.php';
         </form>
 
         <!-- Pill Kategori -->
-        <div class="category-pills" role="tablist">
-            <button type="button" class="cat-pill is-active" data-filter-cat="ALL">Semua Kategori</button>
-            <button type="button" class="cat-pill" data-filter-cat="SEMINAR">Seminar</button>
-            <button type="button" class="cat-pill" data-filter-cat="WORKSHOP">Workshop</button>
-            <button type="button" class="cat-pill" data-filter-cat="KOMPETISI">Kompetisi</button>
-            <button type="button" class="cat-pill" data-filter-cat="WEBINAR">Webinar</button>
-        </div>
 
-        <!-- Grid 9 Kartu Event -->
+        <!-- Daftar Event -->
         <div class="event-cards-grid" id="event-grid">
-            <?php foreach ($katalogEvent as $ev): ?>
-                <article class="catalog-card" data-category="<?= e($ev['kategori']) ?>">
+            <?php foreach ($eventsDb as $ev):
+                $img = $storageModel->getImage($ev['poster']);
+            ?>
+                <article class="catalog-card"
+                    data-category="<?= e($ev['nama_kategori']) ?>"
+                    style="display: <?= strtotime($ev['tanggal_mulai']) < time() ? 'none' : '' ?>;">
                     <div class="catalog-thumb">
-                        <img src="<?= e($ev['gambar']) ?>" alt="Judul Event Eksklusif Ke-<?= (int)$ev['no'] ?>">
+                        <?php if ($img): ?>
+                            <img src="<?= e($img) ?>" alt="<?= e($ev['nama_event']) ?>">
+                        <?php endif; ?>
                     </div>
                     <div class="catalog-body">
-                        <span class="cat-tag tag-<?= e($ev['warna']) ?>"><?= e($ev['kategori']) ?></span>
-                        <h3 class="catalog-title">Judul Event Eksklusif Ke-<?= (int)$ev['no'] ?> Kampus Utama</h3>
+                        <span class="cat-tag"><?= e(strtoupper($ev['nama_kategori'])) ?></span>
+                        <h3 class="catalog-title"><?= e($ev['nama_event']) ?></h3>
                         <div class="catalog-meta">
-                            <span>Tanggal: 24 Maret 2026</span>
-                            <span>Lokasi: Aula Utama Gedung C</span>
+                            <span>Tanggal: <?= e(format_tanggal($ev['tanggal_mulai'])) ?></span>
+                            <span>Lokasi: <?= e($ev['lokasi']) ?></span>
                         </div>
                         <div class="catalog-footer">
-                            <strong class="catalog-price">Rp 45.000</strong>
-                            <a href="detail-event.php" class="btn btn-primary btn-sm-card">Daftar</a>
+                            <strong class="catalog-price">Rp <?= e(format_angka($ev['harga'])) ?></strong>
+                            <form action="<?= e($routes['daftar_event']) ?>" method="post">
+                                <input type="hidden" name="id_event" value="<?= (int)$ev['id_event'] ?>">
+                                <button type="submit" class="btn btn-primary btn-sm-card">Daftar</button>
+                            </form>
                         </div>
                     </div>
                 </article>
@@ -234,8 +237,11 @@ require __DIR__ . '/../../includes/head.php';
         <div class="landing-container">
             <p class="org-band-title">BEKERJASAMA DENGAN ORGANISASI &amp; HIMPUNAN MAHASISWA TERKEMUKA</p>
             <div class="org-logos-grid">
-                <?php foreach ($daftarOrganisasi as $org): ?>
-                    <div class="org-logo-box"><?= e($org) ?></div>
+                <?php foreach ($orgs as $org): ?>
+                    <div class="org-logo-box">
+                        <?= e($org['nama_ukm']) ?>
+                        <small><?= e($org['jumlah_event']) ?> Event Terdaftar</small>
+                    </div>
                 <?php endforeach; ?>
             </div>
         </div>
@@ -248,12 +254,11 @@ require __DIR__ . '/../../includes/head.php';
         <p class="features-sub">Otomatisasi seluruh alur operasional acara tanpa form manual Google Spreadsheet dan tanpa kendala sertifikat ganda.</p>
 
         <div class="features-grid">
-            <?php foreach ($fiturMitra as $f): ?>
+            <?php foreach ($features as [$code, $title, $desc]): ?>
                 <article class="feature-card">
-                    <span class="feature-icon icon-<?= e($f['warna']) ?>"><?= $f['ikon'] ?></span>
-                    <h3><?= e($f['judul']) ?></h3>
-                    <p><?= e($f['deskripsi']) ?></p>
-                    <span class="feature-foot"><?= e($f['tag']) ?></span>
+                    <span class="feature-icon"><?= e($code) ?></span>
+                    <h3><?= e($title) ?></h3>
+                    <p><?= e($desc) ?></p>
                 </article>
             <?php endforeach; ?>
         </div>
@@ -267,11 +272,11 @@ require __DIR__ . '/../../includes/head.php';
             <p class="steps-sub">Hanya butuh 4 langkah mudah untuk mulai mempublikasikan dan mengelola acara kampus Anda secara profesional.</p>
 
             <div class="steps-grid">
-                <?php foreach ($langkahMitra as $l): ?>
+                <?php foreach ($steps as $l): ?>
                     <div class="step-card">
-                        <span class="step-num<?= $l['no'] === 1 ? ' is-first' : '' ?>"><?= (int)$l['no'] ?></span>
-                        <h3><?= e($l['judul']) ?></h3>
-                        <p><?= e($l['teks']) ?></p>
+                        <span class="step-num<?= ($l[0] === '1' || $l[0] === 1) ? ' is-first' : '' ?>"><?= (int)$l[0] ?></span>
+                        <h3><?= e($l[1]) ?></h3>
+                        <p><?= e($l[2]) ?></p>
                     </div>
                 <?php endforeach; ?>
             </div>
@@ -290,14 +295,14 @@ require __DIR__ . '/../../includes/head.php';
         </div>
 
         <div class="faq-list">
-            <?php foreach ($daftarFaqBeranda as $faq): ?>
+            <?php foreach ($faqs as [$question, $answer]): ?>
                 <div class="faq-item">
                     <button type="button" class="faq-question" aria-expanded="false">
-                        <span><?= e($faq['tanya']) ?></span>
+                        <span><?= e($question) ?></span>
                         <span class="faq-chevron">&#9662;</span>
                     </button>
                     <div class="faq-answer" hidden>
-                        <p><?= e($faq['jawab']) ?></p>
+                        <p><?= e($answer) ?></p>
                     </div>
                 </div>
             <?php endforeach; ?>

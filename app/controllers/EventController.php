@@ -31,8 +31,8 @@ class EventController
 
     public function getDetailEvent(int $id_event): array
     {
-        $result=$this->eventModel->getEventById($id_event);
-        $result['kuota_terkonfirmasi']=$this->tiketModel->countJumlahPendaftar($id_event);
+        $result = $this->eventModel->getEventById($id_event);
+        $result['kuota_terkonfirmasi'] = $this->tiketModel->countJumlahPendaftar($id_event);
         return $result;
     }
 
@@ -58,12 +58,51 @@ class EventController
             $poster
         );
         $_SESSION['addEvent'] = $result;
-        if ($result['success']==true) {
+        if ($result['success'] == true) {
             header('Location: ?page=admin/event');
             exit;
         } else {
             header('Location: ?page=admin/event#form-event');
             exit;
         }
+    }
+
+    public function fetchHalamanEventAdmin()
+    {
+        $daftarEvent = [
+            // ['nama' => 'Simposium Nasional AI 2026',    'tanggal' => '25 April 2026', 'lokasi' => 'Gedung Rektorat',     'peserta' => '120/150', 'status' => 'Aktif',   'kategori' => 'Seminar'],
+            // ['nama' => 'Workshop No-Code App Maker',    'tanggal' => '28 April 2026', 'lokasi' => 'Lab Multimedia D',    'peserta' => '35/50',   'status' => 'Aktif',   'kategori' => 'Workshop'],
+            // ['nama' => 'Webinar Kewirausahaan Startup', 'tanggal' => '02 Mei 2026',   'lokasi' => 'Online Zoom Meeting', 'peserta' => '250/300', 'status' => 'Draft',   'kategori' => 'Webinar'],
+            // ['nama' => 'Kompetisi UI/UX Nasional',      'tanggal' => '15 Mei 2026',   'lokasi' => 'Gedung Teater Utama', 'peserta' => '80/100',  'status' => 'Aktif',   'kategori' => 'Kompetisi'],
+            // ['nama' => 'Coding Camp Mahasiswa 2026',    'tanggal' => '01 Juni 2026',  'lokasi' => 'Aula Gedung C',       'peserta' => '12/40',   'status' => 'Draft',   'kategori' => 'Workshop'],
+            // ['nama' => 'Pelepasan Alumni & Job Fair',   'tanggal' => '10 Juni 2026',  'lokasi' => 'Plaza Kampus Utama',  'peserta' => '500/500', 'status' => 'Selesai', 'kategori' => 'Seminar'],
+        ];
+
+        $events = $this->eventModel->getEventByIdUkm($_SESSION['user']['id_ukm']);
+        foreach ($events as $e) {
+            $status=strtotime($e['tanggal_selesai'])>=time()?'Aktif':'Selesai';
+            $peserta=$this->tiketModel->countJumlahPendaftar($e['id_event']);
+            $daftarEvent[]=[
+                'nama'=>$e['nama_event'],
+                'tanggal'=>$e['tanggal_mulai'],
+                'lokasi'=>$e['lokasi'],
+                'peserta'=> $peserta.'/'.$e['kuota'],
+                'status'=>$status,
+                'kategori'=>$e['nama_kategori']
+            ];
+        }
+        if (!isset($_SESSION['user'])) {
+            header('Location: ?page=login');
+            exit;
+        }
+
+        if ($_SESSION['user']['role'] !== 'admin') {
+            http_response_code(403);
+            header('Location: ./');
+            exit;
+        }
+        $categories = $this->categoryModel->getAll();
+        // var_dump($category);
+        require __DIR__ . '/../views/admin/event.php';
     }
 }

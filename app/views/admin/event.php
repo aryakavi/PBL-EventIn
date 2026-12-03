@@ -72,19 +72,18 @@ $pageUrl = static function (int $p) use ($queryParams): string {
             </div>
 
             <!-- Bar Pencarian & Filter -->
-            <form class="filter-bar" method="get" action="">
+            <form class="filter-bar" method="get" action="?page=admin/event">
+                <input type="hidden" name="page" value="admin/event">
                 <input type="text" name="q" class="filter-search" placeholder="Cari event Anda.." value="<?= e($q) ?>">
                 <select name="kategori" class="filter-select">
                     <option value="">Kategori</option>
-                    <option value="Seminar" <?= $kategori === 'Seminar' ? ' selected' : '' ?>>Seminar</option>
-                    <option value="Workshop" <?= $kategori === 'Workshop' ? ' selected' : '' ?>>Workshop</option>
-                    <option value="Webinar" <?= $kategori === 'Webinar' ? ' selected' : '' ?>>Webinar</option>
-                    <option value="Kompetisi" <?= $kategori === 'Kompetisi' ? ' selected' : '' ?>>Kompetisi</option>
+                    <?php foreach ($categories as $c) { ?>
+                        <option value="<?= $c['nama_kategori'] ?>" <?= $kategori === $c['nama_kategori'] ? ' selected' : '' ?>><?= $c['nama_kategori'] ?></option>
+                    <?php } ?>
                 </select>
                 <select name="status" class="filter-select">
                     <option value="">Status</option>
                     <option value="Aktif" <?= $status === 'Aktif' ? ' selected' : '' ?>>Aktif</option>
-                    <option value="Draft" <?= $status === 'Draft' ? ' selected' : '' ?>>Draft</option>
                     <option value="Selesai" <?= $status === 'Selesai' ? ' selected' : '' ?>>Selesai</option>
                 </select>
                 <button type="submit" class="btn btn-outline">Saring</button>

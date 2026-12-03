@@ -104,17 +104,18 @@ class Tiket
 
     public function getTiketByUkmID(int $id_ukm)
     {
-        $sql = "SELECT e.nama_event, t.tanggal_daftar,
+        $sql = "SELECT e.nama_event, t.tanggal_daftar, e.harga,
         p.nama, t.status_bayar, pb.kode_pembayaran FROM tiket t
         INNER JOIN events e on t.id_event = e.id_event
         INNER JOIN admin_ukm ak on e.id_pembuat = ak.id_admin_ukm
         INNER JOIN ukm u on ak.id_ukm = u.id_ukm
         INNER JOIN pengguna p on t.id_pengguna = p.id_pengguna
-        INNER JOIN pembayaran pb on t.id_tiket = pb.id_tiket
+        LEFT JOIN pembayaran pb on t.id_tiket = pb.id_tiket
         WHERE u.id_ukm = :id_ukm";
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(['id_ukm' => $id_ukm]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+    
 }

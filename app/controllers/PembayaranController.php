@@ -75,7 +75,7 @@ class PembayaranController
                     'id' => $p['kode_pembayaran'],
                     'peserta' => $p['nama'],
                     'event' => $p['nama_event'],
-                    'jumlah' => $p['harga'],
+                    'jumlah' => 'Rp'.format_angka($p['harga']),
                     'status' => $p['status_bayar'],
                     'metode' => 'Pembayaran Digital',
                     'waktu' => format_tanggal_jam($p['waktu_unggah']),

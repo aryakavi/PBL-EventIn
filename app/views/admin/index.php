@@ -63,7 +63,7 @@ $halamanAktif = 'dashboard';
                                     <td class="muted"><?= e($row['tanggal']) ?></td>
                                     <td><?= e($row['peserta']) ?></td>
                                     <?php
-                                    if ($row['status'] === 'Lunas') {
+                                    if ($row['status'] === 'Lunas' || $row['status'] === 'Gratis') {
                                         $badgeClass = 'badge-success';
                                     } elseif ($row['status'] === 'Menunggu') {
                                         $badgeClass = 'badge-warning';
@@ -73,7 +73,11 @@ $halamanAktif = 'dashboard';
                                     ?>
                                     <td><span class="badge <?= $badgeClass ?>"><?= e($row['status']) ?></span></td>
                                     <td class="actions">
-                                        <a href="?page=admin/pembayaran&transaksi=<?= e($row['kode_pembayaran']) ?>#detail-transaksi" class="actions-detail">Detail</a>
+                                        <?php if ($row['kode_pembayaran'] !== null): ?>
+                                            <a href="?page=admin/pembayaran&transaksi=<?= e($row['kode_pembayaran']) ?>#detail-transaksi" class="actions-detail">Detail</a>
+                                        <?php else: ?>
+                                            <a class="actions-detail disabled" aria-disabled="true">Detail</a>
+                                        <?php endif; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

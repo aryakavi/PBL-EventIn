@@ -463,6 +463,12 @@ ul {
     font-weight: 700;
 }
 
+.actions-detail.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
 .actions-sep {
     color: var(--muted);
     margin: 0 6px;
