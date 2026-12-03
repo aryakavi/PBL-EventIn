@@ -1,0 +1,23 @@
+name: Deploy Website ke cPanel Rumahweb
+
+on:
+  push:
+    branches:
+      - backend
+
+jobs:
+  web-deploy:
+    name: Upload via FTP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode terbaru dari repo
+        uses: actions/checkout@v4
+
+      - name: Sinkronisasi file ke public_html
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          server-dir: ./
