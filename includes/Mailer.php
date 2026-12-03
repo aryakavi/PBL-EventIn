@@ -92,3 +92,35 @@ function email_verifikasi_html(string $nama, string $namaEvent, string $link, in
 </div>
 HTML;
 }
+
+// URL dasar aplikasi untuk tautan di email. Utamakan env APP_BASE_URL.
+function mail_base_url(): string
+{
+    $base = rtrim((string) getenv('APP_BASE_URL'), '/');
+    if ($base !== '') {
+        return $base;
+    }
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    $dir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+    return ($https ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $dir;
+}
+
+function email_reset_password_html(string $nama, string $link, int $menitBerlaku): string
+{
+    $n = htmlspecialchars($nama, ENT_QUOTES, 'UTF-8');
+    $l = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
+
+    return <<<HTML
+<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#1f2937">
+  <h2 style="color:#1d4ed8">Reset Kata Sandi</h2>
+  <p>Halo {$n},</p>
+  <p>Kami menerima permintaan untuk mengatur ulang kata sandi akun EventIn Anda.</p>
+  <p style="text-align:center;margin:28px 0">
+    <a href="{$l}" style="background:#1d4ed8;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:bold">Atur Kata Sandi Baru</a>
+  </p>
+  <p style="font-size:13px;color:#6b7280">Tautan berlaku {$menitBerlaku} menit dan hanya dapat dipakai sekali. Jika tombol tidak berfungsi, salin alamat ini:<br>{$l}</p>
+  <p style="font-size:13px;color:#6b7280">Jika Anda tidak meminta reset, abaikan email ini. Kata sandi Anda tidak berubah.</p>
+</div>
+HTML;
+}

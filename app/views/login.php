@@ -22,7 +22,7 @@ $base = '../../';
     <?php
     if (isset($_SESSION['registerMessage'])) { ?>
         <script>
-            alert('Registrasi berhasil, silahkan login')
+            alert(<?= json_encode($_SESSION['registerMessage']) ?>)
         </script>
     <?php unset($_SESSION['registerMessage']);
     }  ?>
@@ -55,7 +55,7 @@ $base = '../../';
                         <div class="field">
                             <div class="label-row">
                                 <label for="password">Kata Sandi</label>
-                                <a class="link-orange" href="#">Lupa Kata Sandi?</a>
+                                <a class="link-orange" href="?page=lupa-password">Lupa Kata Sandi?</a>
                             </div>
                             <div class="input-wrap input-wrap--toggle">
                                 <?= icon('lock') ?>
