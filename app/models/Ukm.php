@@ -91,4 +91,21 @@ class Ukm
         $stmt->execute(['id_ukm' => $id_ukm]);
         return $stmt->fetchColumn();
     }
+
+    public function countAbsensiUkm(int $id_ukm)
+    {
+        $sql = "SELECT count(k.id_kehadiran)
+        FROM kehadiran k
+        INNER JOIN tiket t on k.id_tiket = t.id_tiket
+        LEFT JOIN pengguna p on t.id_pengguna=p.id_pengguna
+        LEFT JOIN events e on t.id_event = e.id_event
+        LEFT JOIN admin_ukm ak on e.id_pembuat = ak.id_admin_ukm
+        LEFT JOIN ukm u on ak.id_ukm = u.id_ukm
+        WHERE u.id_ukm=:id_ukm AND t.status_bayar ='Lunas'";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            'id_ukm' => $id_ukm
+        ]);
+        return $stmt->fetchColumn();
+    }
 }

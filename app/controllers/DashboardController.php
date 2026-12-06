@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../models/Event.php';
 require_once __DIR__ . '/../models/Ukm.php';
 require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../models/Tiket.php';
 class DashboardController
 {
     private Ukm $ukmModel;

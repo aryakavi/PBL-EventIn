@@ -287,17 +287,9 @@ if ($page === 'admin/absensi') {
 }
 
 if ($page === 'admin/laporan') {
-    if (!isset($_SESSION['user'])) {
-        header('Location: ?page=login');
-        exit;
-    }
-
-    if ($_SESSION['user']['role'] !== 'admin') {
-        http_response_code(403);
-        header('Location: ./');
-        exit;
-    }
-    require __DIR__ . '/app/views/admin/laporan.php';
+    require_once __DIR__.'/app/controllers/LaporanController.php';
+    $laporanController= new LaporanController($pdo);
+    $laporanController->fetchHalamanLaporan($_SESSION['user']['id_ukm']);
     exit;
 }
 

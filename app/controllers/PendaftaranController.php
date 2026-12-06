@@ -6,17 +6,13 @@ class PendaftaranController
 {
     private Tiket $tiketModel;
     private Event $eventModel;
-    private Kehadiran $kehadiranModel;
     private Verifikasi $verifikasiModel;
-    private PDO $pdo;
 
     public function __construct(PDO $pdo)
     {
         $this->tiketModel = new Tiket($pdo);
         $this->eventModel = new Event($pdo);
-        $this->kehadiranModel = new Kehadiran($pdo);
         $this->verifikasiModel = new Verifikasi($pdo);
-        $this->pdo = $pdo;
     }
 
     public function pesanTiket(int $id_event, int $id_pengguna, string $status)
