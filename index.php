@@ -50,6 +50,48 @@ if ($page === 'login') {
     exit;
 }
 
+if ($page === 'lupa-password') {
+    require_once __DIR__ . '/app/controllers/LupaPasswordController.php';
+    $lupaController = new LupaPasswordController($pdo);
+    $hasil = null;
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $hasil = $lupaController->kirimTautan($_POST['email'] ?? '');
+    }
+
+    require __DIR__ . '/app/views/lupa-password.php';
+    exit;
+}
+
+if ($page === 'reset-password') {
+    require_once __DIR__ . '/app/controllers/LupaPasswordController.php';
+    $lupaController = new LupaPasswordController($pdo);
+    header('Referrer-Policy: no-referrer');
+    header('Cache-Control: no-store');
+
+    $hasil = null;
+    $token = (string) ($_POST['token'] ?? $_GET['token'] ?? '');
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $hasil = $lupaController->ubah(
+            $token,
+            (string) ($_POST['password'] ?? ''),
+            (string) ($_POST['konfirmasi_password'] ?? '')
+        );
+        if ($hasil['success']) {
+            $_SESSION['registerMessage'] = $hasil['message'];
+            header('Location: ?page=login');
+            exit;
+        }
+        $tokenOk = empty($hasil['fatal']);
+    } else {
+        $tokenOk = $lupaController->tampilForm($token);
+    }
+
+    require __DIR__ . '/app/views/reset-password.php';
+    exit;
+}
+
 if ($page === 'register') {
     require_once __DIR__ . '/app/controllers/AuthController.php';
     $authController = new AuthController($pdo);
