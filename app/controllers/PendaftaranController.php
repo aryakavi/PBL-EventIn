@@ -21,13 +21,36 @@ class PendaftaranController
 
     public function pesanTiket(int $id_event, int $id_pengguna, string $status)
     {
-
+        $thisEvent = $this->eventModel->getEventById($id_event);
+        $tanggal = format_tanggal($thisEvent['tanggal_mulai']) == format_tanggal($thisEvent['tanggal_selesai']) ?
+            format_tanggal($thisEvent['tanggal_mulai']) . ' (' . format_jam($thisEvent['tanggal_mulai']) . ' - ' . format_jam($thisEvent['tanggal_selesai']) . ')' :
+            format_tanggal_jam($thisEvent['tanggal_mulai']) . ' - ' . format_tanggal_jam($thisEvent['tanggal_selesai']);
+        $transaksiKonfirmasi = [
+            'nomor'   => '- (Transaksi dibatalkan)',
+            'event'   => $thisEvent['nama_event'],
+            'tiket'   => 'Scan Barcode Absensi',
+            'waktu'   => $tanggal,
+            'tempat'  => $thisEvent['lokasi'],
+            'metode'  => 'Upload Bukti Pembayaran',
+            'tanggal' =>  format_tanggal_jam(date('Y-m-d H:i:s')),
+            'total'   => 'Rp.' . format_angka($thisEvent['harga']),
+        ];
+        $validate = $this->tiketModel->validateTiketUser($id_event, $id_pengguna);
+        if ($validate != null) {
+            return [
+                "success" => false,
+                "message" => "Anda sudah memiliki tiket event ini",
+                "detail" => $transaksiKonfirmasi
+            ];
+        }
         if (!in_array($status, ['Lunas', 'Menunggu'], true)) {
             return [
                 "success" => false,
-                "message" => "Status pembayaran tidak valid"
+                "message" => "Status pembayaran tidak valid",
+                "detail" => $transaksiKonfirmasi
             ];
         }
+
 
         $terdaftar = $this->tiketModel->countJumlahPendaftar($id_event);
         $event = $this->eventModel->getEventById($id_event);
@@ -35,21 +58,24 @@ class PendaftaranController
         if ($terdaftar >= $kuota) {
             return [
                 "success" => false,
-                "message" => "Kuota sudah penuh"
+                "message" => "Kuota sudah penuh",
+                "detail" => $transaksiKonfirmasi
             ];
         }
 
-        $id_tiket = $this->tiketModel->buatTiket(
+        $tiket = $this->tiketModel->buatTiket(
             $id_event,
             $id_pengguna,
             $status
         );
+        $transaksiKonfirmasi['nomor'] = $tiket['kode_qr'];
 
         return [
             "success" => true,
             "status" => $status,
-            "message" => "Pendaftaran berhasil",
-            "id_tiket" => $id_tiket
+            "message" => $status == 'Menunggu' ? 'Pendaftaran berhasil, tunggu verifikasi admin' : 'Pendaftaran berhasil, silahkan buka barcode tiket anda',
+            "id_tiket" => $tiket['id_tiket'],
+            "detail" => $transaksiKonfirmasi
         ];
     }
 

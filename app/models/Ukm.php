@@ -37,7 +37,8 @@ class Ukm
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function countUkmEvent(int $id_ukm){
+    public function countUkmEvent(int $id_ukm)
+    {
         $sql = "SELECT COUNT(e.id_event) as jumlah_event FROM ukm u 
         LEFT JOIN admin_ukm ak on u.id_ukm = ak.id_ukm
         LEFT JOIN events e on ak.id_admin_ukm = e.id_pembuat
@@ -45,13 +46,14 @@ class Ukm
         HAVING u.id_ukm=:id_ukm";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            'id_ukm'=>$id_ukm
+            'id_ukm' => $id_ukm
         ]);
         return $stmt->fetchColumn();
     }
 
-    public function countPendaftarUkm(int $id_ukm){
-        $sql="SELECT count(t.id_tiket)
+    public function countPendaftarUkm(int $id_ukm)
+    {
+        $sql = "SELECT count(t.id_tiket)
         FROM tiket t
         LEFT JOIN pengguna p on t.id_pengguna=p.id_pengguna
         LEFT JOIN events e on t.id_event = e.id_event
@@ -60,31 +62,33 @@ class Ukm
         WHERE u.id_ukm=:id_ukm AND t.status_bayar ='Lunas'";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
-            'id_ukm'=>$id_ukm
+            'id_ukm' => $id_ukm
         ]);
         return $stmt->fetchColumn();
     }
 
-    public function countEventUkmAktif(int $id_ukm){
-        $sql="SELECT count(*)
+    public function countEventUkmAktif(int $id_ukm)
+    {
+        $sql = "SELECT count(*)
         FROM events e
         INNER JOIN admin_ukm ak on e.id_pembuat=ak.id_admin_ukm
         INNER JOIN ukm u on ak.id_ukm=u.id_ukm
         WHERE u.id_ukm=:id_ukm AND e.tanggal_selesai > now()";
-        $stmt=$this->pdo->prepare($sql);
-        $stmt->execute(['id_ukm'=>$id_ukm]);
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id_ukm' => $id_ukm]);
         return $stmt->fetchColumn();
     }
 
-    public function countPendapatanUkm(int $id_ukm){
-        $sql="SELECT SUM(e.harga) FROM tiket t
+    public function countPendapatanUkm(int $id_ukm)
+    {
+        $sql = "SELECT SUM(e.harga) FROM tiket t
         INNER JOIN events e on e.id_event = t.id_event
         INNER JOIN admin_ukm ak on e.id_pembuat=ak.id_admin_ukm
         INNER JOIN ukm u on ak.id_ukm=u.id_ukm
-        GROUP BY u.id_ukm
-        HAVING u.id_ukm=:id_ukm";
-        $stmt=$this->pdo->prepare($sql);
-        $stmt->execute(['id_ukm'=>$id_ukm]);
+        WHERE u.id_ukm = :id_ukm
+        AND t.status_bayar = 'Lunas'";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id_ukm' => $id_ukm]);
         return $stmt->fetchColumn();
     }
 }

@@ -22,7 +22,6 @@ $base = '../../';
 // $peserta   = $pembayaranPeserta;
 $transaksi = $transaksiKonfirmasi;
 $emailPeserta = $transaksi['email'] ?? 'mahasiswa@polinema.ac.id';
-
 // Anggap pengguna sudah login (auth asli belum tersambung) agar navbar menampilkan profil.
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -37,12 +36,7 @@ if (session_status() === PHP_SESSION_NONE) {
 // }
 
 // Status simulasi aktif: 'gagal' | 'menunggu' | 'sukses'
-$status = strtolower($_POST['status']);
-if ($status == 'lunas') {
-    $status = 'sukses';
-}
 
-$statusAktif = $konfigurasiStatus[$status];
 
 $emailHtml = '<strong>' . e($emailPeserta) . '</strong>';
 $statusAktif['deskripsi'] = str_replace('{email}', $emailHtml, $statusAktif['deskripsi']);
@@ -82,7 +76,7 @@ $statusAktif['deskripsi'] = str_replace('{email}', $emailHtml, $statusAktif['des
         <div class="sim-switcher" role="tablist" aria-label="Simulasi Status Pembayaran">
             <a href="?page=konfirmasi_pembayaran&status=gagal" class="sim-tab<?= $status === 'gagal' ? ' is-active' : '' ?>" style="display: <?= $status === 'gagal' ? '' : 'none' ?>;">
                 <span class="sim-dot dot-danger"></span>
-                Batas Waktu / Gagal
+                Gagal
             </a>
             <a href="?page=konfirmasi_pembayaran&status=menunggu" class="sim-tab<?= $status === 'menunggu' ? ' is-active' : '' ?>" style="display: <?= $status === 'menunggu' ? '' : 'none' ?>;">
                 <span class="sim-dot dot-warning"></span>
@@ -152,10 +146,7 @@ $statusAktif['deskripsi'] = str_replace('{email}', $emailHtml, $statusAktif['des
                     <?= icon($statusAktif['btn_utama']['ikon']) ?>
                     <?= $statusAktif['btn_utama']['teks'] ?>
                 </a>
-                <a href="<?= e($statusAktif['btn_kedua']['href']) ?>" class="btn btn-outline confirm-btn">
-                    <?= icon($statusAktif['btn_kedua']['ikon']) ?>
-                    <?= $statusAktif['btn_kedua']['teks'] ?>
-                </a>
+
             </div>
 
             <a href="<?= e($base . $routes['home']) ?>" class="back-home-link"><?= icon('arrow-left') ?> Kembali ke Beranda Jelajah Event</a>

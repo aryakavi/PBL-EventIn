@@ -98,7 +98,7 @@ class PembayaranController
                 if ($terdaftar >= $kuota) {
                     $_SESSION['konfirmasi'] = [
                         'success' => false,
-                        'message' => 'kuota ppemuh'
+                        'message' => 'kuota penuh'
                     ];
                 }
                 $result = $this->pembayaranModel->terimaPembayaran($id_tiket);

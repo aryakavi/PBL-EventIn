@@ -22,7 +22,7 @@ class Tiket
         return (int) $stmt->fetchColumn();
     }
 
-    public function buatTiket(int $id_event, int $id_pengguna, string $status): int
+    public function buatTiket(int $id_event, int $id_pengguna, string $status): array
     {
         do {
             $kode_qr = strtoupper(bin2hex(random_bytes(4)));
@@ -58,7 +58,10 @@ class Tiket
             'status_bayar' => $status
         ]);
 
-        return (int) $stmt->fetchColumn();
+        return [
+            "id_tiket" => (int) $stmt->fetchColumn(),
+            "kode_qr" => $kode_qr
+        ];
     }
 
     public function getTiketByUserID(int $id_pengguna)
@@ -117,5 +120,16 @@ class Tiket
         $stmt->execute(['id_ukm' => $id_ukm]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-    
+
+    public function validateTiketUser(int $id_event, int $id_pengguna)
+    {
+        $sql = "SELECT id_tiket FROM tiket 
+        WHERE id_pengguna=:id_pengguna AND id_event=:id_event";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            'id_pengguna' => $id_pengguna,
+            'id_event' => $id_event
+        ]);
+        return $stmt->fetchColumn();
+    }
 }

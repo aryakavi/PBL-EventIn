@@ -1,5 +1,5 @@
 <?php
-
+date_default_timezone_set('Asia/Jakarta');
 $activeNav = 'home';
 $base = '';
 
@@ -113,10 +113,9 @@ if ($page === 'logout') {
 }
 
 if ($page === 'admin') {
-    require_once __DIR__.'/app/controllers/DashboardController.php';
-    $dashboardController= new DashboardController($pdo);
+    require_once __DIR__ . '/app/controllers/DashboardController.php';
+    $dashboardController = new DashboardController($pdo);
     $dashboardController->fetchDashboardAdmin();
-
 }
 
 if ($page === 'tiket') {
@@ -159,8 +158,19 @@ if ($page === 'konfirmasi_pembayaran') {
     if (isset($result['status']) && $result['status'] == 'Menunggu') {
         require __DIR__ . '/app/controllers/PembayaranController.php';
         $pembayaranController = new PembayaranController($pdo);
-        $result = $pembayaranController->addPembayaran($result['id_tiket']);
+        $pembayaranController->addPembayaran($result['id_tiket']);
     }
+    $status = strtolower($_POST['status']);
+    if ($status == 'lunas') {
+        $status = 'sukses';
+    }
+    if (!$result['success']) {
+        $status = 'gagal';
+    }
+    $statusAktif = $konfigurasiStatus[$status];
+    $statusAktif['deskripsi'] = $result['message'];
+    $transaksiKonfirmasi = $result['detail'];
+
     require __DIR__ . '/app/views/konfirmasi-pembayaran.php';
 }
 
@@ -188,15 +198,15 @@ if ($page === 'admin/tambah-event') {
     exit;
 }
 
-if ($page=='admin/konfirmasi_pembayaran' && $_SERVER['REQUEST_METHOD']=='POST') {
-     require_once __DIR__.'/app/controllers/PembayaranController.php';
-    $pembayaranController= new PembayaranController($pdo);
+if ($page == 'admin/konfirmasi_pembayaran' && $_SERVER['REQUEST_METHOD'] == 'POST') {
+    require_once __DIR__ . '/app/controllers/PembayaranController.php';
+    $pembayaranController = new PembayaranController($pdo);
     $pembayaranController->konfirmasiPembayaran($_POST['id_tiket'], filter_var($_POST['terima'], FILTER_VALIDATE_BOOLEAN));
 }
 
 if ($page === 'admin/pembayaran') {
-    require_once __DIR__.'/app/controllers/PembayaranController.php';
-    $pembayaranController= new PembayaranController($pdo);
+    require_once __DIR__ . '/app/controllers/PembayaranController.php';
+    $pembayaranController = new PembayaranController($pdo);
     $pembayaranController->fetchPembayaranAdmin((int)$_SESSION['user']['id_ukm']);
     exit;
 }

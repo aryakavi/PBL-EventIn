@@ -311,12 +311,13 @@ $konfigurasiStatus = [
     'gagal' => [
         'tema'        => 'danger',
         'ikon'        => 'times',
-        'pill'        => 'PEMBAYARAN GAGAL ATAU KADALUARSA',
+        'pill'        => 'PEMESANAN GAGAL',
         'judul'       => 'Pemesanan Tiket Gagal!',
         'deskripsi'   => 'Maaf, pembayaran Anda tidak berhasil diverifikasi atau telah melewati batas waktu pembayaran yang ditentukan. Silakan lakukan pemesanan ulang tiket Anda.',
         'badge_label' => 'Gagal / Kadaluarsa',
-        'btn_utama'   => ['teks' => 'Pesan Ulang Tiket', 'ikon' => 'refresh', 'href' => 'pembayaran.php', 'class' => 'btn-danger'],
-        'btn_kedua'   => ['teks' => 'Hubungi Bantuan', 'ikon' => 'chat', 'href' => '#'],
+        'btn_utama'   => ['teks' => 'Lihat Tiket Saya', 'ikon' => 'ticket', 'href' => $routes['tiket'], 'class' => 'btn-danger'],
+
+        // 'btn_kedua'   => ['teks' => 'Hubungi Bantuan', 'ikon' => 'chat', 'href' => '#'],
     ],
     'menunggu' => [
         'tema'        => 'warning',
@@ -325,8 +326,9 @@ $konfigurasiStatus = [
         'judul'       => 'Pembayaran Sedang Diverifikasi!',
         'deskripsi'   => 'Terima kasih, pembayaran Anda sedang diproses dan diverifikasi otomatis oleh sistem. Proses ini biasanya memakan waktu beberapa menit. Kami akan segera memperbarui status Anda.',
         'badge_label' => 'Sedang Diverifikasi',
-        'btn_utama'   => ['teks' => 'Muat Ulang Status', 'ikon' => 'refresh', 'href' => '?status=menunggu', 'class' => 'btn-primary'],
-        'btn_kedua'   => ['teks' => 'Unduh Invoice (PDF)', 'ikon' => 'download', 'href' => '#'],
+        'btn_utama'   => ['teks' => 'Lihat Tiket Saya', 'ikon' => 'ticket', 'href' => $routes['tiket'], 'class' => 'btn-primary'],
+
+        // 'btn_kedua'   => ['teks' => 'Unduh Invoice (PDF)', 'ikon' => 'download', 'href' => '#'],
     ],
     'sukses' => [
         'tema'        => 'success',
@@ -335,8 +337,8 @@ $konfigurasiStatus = [
         'judul'       => 'Pemesanan Tiket Berhasil!',
         'deskripsi'   => 'Terima kasih, pembayaran Anda telah diverifikasi otomatis oleh sistem. E-tiket resmi dan invoice digital telah dikirimkan ke <strong>{email}</strong>.',
         'badge_label' => 'Lunas Otomatis',
-        'btn_utama'   => ['teks' => 'Lihat &amp; Unduh Tiket Saya', 'ikon' => 'ticket', 'href' => $routes['tiket'], 'class' => 'btn-primary'],
-        'btn_kedua'   => ['teks' => 'Unduh Invoice (PDF)', 'ikon' => 'download', 'href' => '#'],
+        'btn_utama'   => ['teks' => 'Lihat Tiket Saya', 'ikon' => 'ticket', 'href' => $routes['tiket'], 'class' => 'btn-primary'],
+        // 'btn_kedua'   => ['teks' => 'Unduh Invoice (PDF)', 'ikon' => 'download', 'href' => '#'],
     ],
 
 
@@ -452,7 +454,7 @@ $langkahMitra = [
     ['no' => 2, 'judul' => 'Verifikasi Kampus',         'teks' => 'Tim EventIn memverifikasi keabsahan institusi dalam waktu maksimal 1x24 jam.'],
     ['no' => 3, 'judul' => 'Daftarkan Akun Admin UKM',  'teks' => 'Daftarkan Admin yang akan memegang seluruh data event, peserta, dan detail event.'],
     ['no' => 4, 'judul' => 'Buat & Publikasikan Event', 'teks' => 'Atur detail event, kuota tiket, harga, kriteria peserta, dan unggah pamflet banner resmi acara Anda.'],
-    ['no' => 5, 'judul' => 'Kelola Peserta & Sertifikat','teks' => 'Gunakan pemindai QR saat acara berlangsung dan kirim e-sertifikat terakreditasi langsung ke email mahasiswa.'],
+    ['no' => 5, 'judul' => 'Kelola Peserta & Sertifikat', 'teks' => 'Gunakan pemindai QR saat acara berlangsung dan kirim e-sertifikat terakreditasi langsung ke email mahasiswa.'],
 ];
 
 $daftarFaqBeranda = [
