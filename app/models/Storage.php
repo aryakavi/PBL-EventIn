@@ -1,15 +1,23 @@
+
 <?php
+
+require_once __DIR__ . '/../../includes/env.php';
 
 class Storage
 {
-    private $supabaseUrl = 'https://aypwdgvqcizpsnccrfwc.supabase.co';
-    private $apiKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5cHdkZ3ZxY2l6cHNuY2NyZndjIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5MTkxODkxMCwiZXhwIjoyMTA3NDk0OTEwfQ.Ns_9FarrfdZJySFafzO4Q_F1Q-rEu3P4oWjIeIw-q6g';
+    private $supabaseUrl;
+    private $apiKey;
+    private $bucket;
 
-    private $bucket = 'image_event';
+    public function __construct()
+    {
+        $this->supabaseUrl = $_ENV['SUPABASE_URL'];
+        $this->apiKey = $_ENV['SUPABASE_SERVICE_ROLE_KEY'];
+        $this->bucket = $_ENV['SUPABASE_BUCKET'];
+    }
+
     public function upload($file, $folder)
     {
-
-        // Validasi file
         if ($file['error'] !== UPLOAD_ERR_OK) {
             throw new Exception('Upload gambar gagal.');
         }
@@ -55,7 +63,7 @@ class Storage
 
         curl_close($ch);
 
-        if ($status !== 200 && $status !== 201) {
+        if ($response === false || ($status !== 200 && $status !== 201)) {
             throw new Exception('Gagal menyimpan gambar: ' . $response);
         }
 
@@ -64,6 +72,7 @@ class Storage
 
     public function getImage(string $path)
     {
-        return $this->supabaseUrl . '/storage/v1/object/public/' . $this->bucket . '/' . $path;
+        return $this->supabaseUrl . '/storage/v1/object/public/'
+            . $this->bucket . '/' . $path;
     }
 }

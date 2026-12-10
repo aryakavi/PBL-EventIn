@@ -45,37 +45,126 @@
 })();
 
 // 3. Pilih metode pembayaran & tampilkan QRIS (halaman pembayaran)
+
 (function () {
   var options = document.querySelectorAll(".method-option");
   var qrisBox = document.getElementById("qris-box");
   var rekBox = document.getElementById("rek-box");
   var uploadBukti = document.getElementById("upload-bukti");
   var fileInput = document.getElementById("bukti");
+  var form = document.getElementById("form-pembayaran");
 
-  if (!options.length) {
-    return;
+  var  qrisImage = document.getElementById("qris-image");
+  var qrisLoading = document.getElementById("qris-loading");
+  var qrisError = document.getElementById("qris-error");
+  var orderInput = document.getElementById("order_id");
+  var submitButton = document.getElementById("btn-bayar");
+
+  if (!options.length) return;
+
+  var qrisLoaded = false;
+  var qrisRequest = null;
+  function cekStatusQris() {
+    var formData = new FormData();
+    formData.append("order_id", orderInput.value);
+    fetch("?page=cek_status_qris", {
+      method: "POST",
+      body: formData,
+    })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("Gagal mengecek status pembayaran.");
+        }
+
+        return response.json();
+      })
+      .then(function (result) {
+        if (result.success && result.paid) {
+          window.location.href = "?page=tiket";
+          return;
+        }
+
+        setTimeout(cekStatusQris, 3000);
+      })
+      .catch(function () {
+        setTimeout(cekStatusQris, 3000);
+      });
+  }
+
+  function buatQris() {
+    if (qrisLoaded || qrisRequest) return qrisRequest;
+
+    qrisBox.hidden = false;
+    qrisLoading.hidden = false;
+    qrisLoading.textContent = "Membuat QRIS...";
+    qrisImage.hidden = true;
+    qrisError.hidden = true;
+
+    var formData = new FormData();
+    formData.append("id_event", form.querySelector('[name="id_event"]').value);
+
+    qrisRequest = fetch("?page=buat_qris", {
+      method: "POST",
+      body: formData,
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (result) {
+        if (!result.success) {
+          throw new Error(result.message || "Gagal membuat QRIS.");
+        }
+
+        qrisImage.src = result.qr_code_url;
+        orderInput.value = result.order_id;
+
+        qrisImage.hidden = false;
+        qrisLoading.hidden = true;
+
+        qrisLoaded = true;
+        cekStatusQris();
+      })
+      .catch(function (error) {
+        qrisLoading.hidden = true;
+        qrisError.textContent = error.message;
+        qrisError.hidden = false;
+      })
+      .finally(function () {
+        qrisRequest = null;
+      });
+
+    return qrisRequest;
   }
 
   function updateMetode() {
-    var metode = document.querySelector(".method-radio:checked").value;
-    var isQris = metode === "qris";
+    var selected = document.querySelector(".method-radio:checked");
+
+    if (!selected) return;
+
+    var isQris = selected.value === "qris";
 
     options.forEach(function (option) {
       var radio = option.querySelector(".method-radio");
       option.classList.toggle("is-selected", radio.checked);
     });
 
-    if (qrisBox) {
-      qrisBox.hidden = !isQris;
+    if (qrisBox) qrisBox.hidden = !isQris;
+
+    if (rekBox) rekBox.hidden = isQris;
+    if (uploadBukti) uploadBukti.hidden = isQris;
+
+    if (fileInput) fileInput.required = !isQris;
+
+    // Mencegah QRIS masuk ke route konfirmasi lama.
+    if (submitButton) {
+      submitButton.disabled = isQris;
+      submitButton.textContent = isQris
+        ? "Menunggu Pembayaran QRIS"
+        : "Bayar Sekarang";
     }
 
-    if (uploadBukti && rekBox) {
-      uploadBukti.hidden = isQris;
-      rekBox.hidden = isQris;
-    }
-
-    if (fileInput) {
-      fileInput.required = !isQris;
+    if (isQris) {
+      buatQris();
     }
   }
 
@@ -202,156 +291,165 @@
 
 // 7. Jelajah event beranda: filter pill kategori & pencarian judul
 (function () {
-    var pills = document.querySelectorAll('[data-filter-cat]');
-    var cards = document.querySelectorAll('.catalog-card');
+  var pills = document.querySelectorAll("[data-filter-cat]");
+  var cards = document.querySelectorAll(".catalog-card");
 
-    if (!cards.length) {
-        return;
-    }
+  if (!cards.length) {
+    return;
+  }
 
-    var search = document.getElementById('explore-search');
-    var activeCat = 'ALL';
+  var search = document.getElementById("explore-search");
+  var activeCat = "ALL";
 
-    function applyFilter() {
-        var keyword = search ? search.value.trim().toLowerCase() : '';
+  function applyFilter() {
+    var keyword = search ? search.value.trim().toLowerCase() : "";
 
-        cards.forEach(function (card) {
-            var cat = card.getAttribute('data-category');
-            var titleEl = card.querySelector('.catalog-title');
-            var title = titleEl ? titleEl.textContent.toLowerCase() : '';
-            var matchCat = activeCat === 'ALL' || cat === activeCat;
-            var matchKey = keyword === '' || title.indexOf(keyword) !== -1;
-            card.style.display = (matchCat && matchKey) ? '' : 'none';
-        });
-    }
-
-    pills.forEach(function (pill) {
-        pill.addEventListener('click', function () {
-            pills.forEach(function (p) { p.classList.remove('is-active'); });
-            pill.classList.add('is-active');
-            activeCat = pill.getAttribute('data-filter-cat');
-            applyFilter();
-        });
+    cards.forEach(function (card) {
+      var cat = card.getAttribute("data-category");
+      var titleEl = card.querySelector(".catalog-title");
+      var title = titleEl ? titleEl.textContent.toLowerCase() : "";
+      var matchCat = activeCat === "ALL" || cat === activeCat;
+      var matchKey = keyword === "" || title.indexOf(keyword) !== -1;
+      card.style.display = matchCat && matchKey ? "" : "none";
     });
+  }
 
-    if (search) {
-        search.addEventListener('input', applyFilter);
-    }
+  pills.forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      pills.forEach(function (p) {
+        p.classList.remove("is-active");
+      });
+      pill.classList.add("is-active");
+      activeCat = pill.getAttribute("data-filter-cat");
+      applyFilter();
+    });
+  });
+
+  if (search) {
+    search.addEventListener("input", applyFilter);
+  }
 })();
 
 // 8. Accordion FAQ beranda
 (function () {
-    var questions = document.querySelectorAll('.faq-question');
+  var questions = document.querySelectorAll(".faq-question");
 
-    if (!questions.length) {
+  if (!questions.length) {
+    return;
+  }
+
+  questions.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var answer = btn.nextElementSibling;
+
+      if (!answer) {
         return;
-    }
+      }
 
-    questions.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var answer = btn.nextElementSibling;
-
-            if (!answer) {
-                return;
-            }
-
-            var isOpen = !answer.hasAttribute('hidden');
-            if (isOpen) {
-                answer.setAttribute('hidden', '');
-                btn.setAttribute('aria-expanded', 'false');
-            } else {
-                answer.removeAttribute('hidden');
-                btn.setAttribute('aria-expanded', 'true');
-            }
-        });
+      var isOpen = !answer.hasAttribute("hidden");
+      if (isOpen) {
+        answer.setAttribute("hidden", "");
+        btn.setAttribute("aria-expanded", "false");
+      } else {
+        answer.removeAttribute("hidden");
+        btn.setAttribute("aria-expanded", "true");
+      }
     });
+  });
 })();
 
 // 9. Scrollspy navbar beranda: highlight menu sesuai section yang tampil
 (function () {
-    var sections = document.querySelectorAll('.scroll-section');
+  var sections = document.querySelectorAll(".scroll-section");
 
-    if (!sections.length) {
-        return;
+  if (!sections.length) {
+    return;
+  }
+
+  var links = [];
+  sections.forEach(function (sec) {
+    var link = document.querySelector('.user-nav-link[href="#' + sec.id + '"]');
+    if (link) {
+      links.push({ link: link, section: sec });
     }
+  });
 
-    var links = [];
-    sections.forEach(function (sec) {
-        var link = document.querySelector('.user-nav-link[href="#' + sec.id + '"]');
-        if (link) {
-            links.push({ link: link, section: sec });
-        }
+  if (!links.length) {
+    return;
+  }
+
+  var OFFSET = 80;
+
+  function updateActive() {
+    var pos = window.scrollY + OFFSET;
+    var current = links[0];
+
+    links.forEach(function (item) {
+      if (item.section.offsetTop <= pos) {
+        current = item;
+      }
     });
 
-    if (!links.length) {
-        return;
-    }
-
-    var OFFSET = 80;
-
-    function updateActive() {
-        var pos = window.scrollY + OFFSET;
-        var current = links[0];
-
-        links.forEach(function (item) {
-            if (item.section.offsetTop <= pos) {
-                current = item;
-            }
-        });
-
-        links.forEach(function (item) {
-            item.link.classList.toggle('is-active', item === current);
-        });
-    }
-
-    var ticking = false;
-    window.addEventListener('scroll', function () {
-        if (ticking) {
-            return;
-        }
-        ticking = true;
-        window.requestAnimationFrame(function () {
-            updateActive();
-            ticking = false;
-        });
+    links.forEach(function (item) {
+      item.link.classList.toggle("is-active", item === current);
     });
+  }
 
-    window.addEventListener('hashchange', updateActive);
-    updateActive();
+  var ticking = false;
+  window.addEventListener("scroll", function () {
+    if (ticking) {
+      return;
+    }
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      updateActive();
+      ticking = false;
+    });
+  });
+
+  window.addEventListener("hashchange", updateActive);
+  updateActive();
 })();
 
 // 10. Tampilkan/sembunyikan kata sandi (tombol mata)
 (function () {
-    var toggles = document.querySelectorAll('.password-toggle[data-toggle-password]');
+  var toggles = document.querySelectorAll(
+    ".password-toggle[data-toggle-password]",
+  );
 
-    if (!toggles.length) {
-        return;
+  if (!toggles.length) {
+    return;
+  }
+
+  toggles.forEach(function (btn) {
+    var input = document.getElementById(
+      btn.getAttribute("data-toggle-password"),
+    );
+
+    if (!input) {
+      return;
     }
 
-    toggles.forEach(function (btn) {
-        var input = document.getElementById(btn.getAttribute('data-toggle-password'));
+    var eyeOn = btn.querySelector(".password-icon");
+    var eyeOff = btn.querySelector(".password-icon--off");
 
-        if (!input) {
-            return;
-        }
+    btn.addEventListener("click", function () {
+      var show = input.type === "password";
 
-        var eyeOn = btn.querySelector('.password-icon');
-        var eyeOff = btn.querySelector('.password-icon--off');
+      input.type = show ? "text" : "password";
+      btn.classList.toggle("is-visible", show);
+      btn.setAttribute("aria-pressed", show ? "true" : "false");
+      btn.setAttribute(
+        "aria-label",
+        show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi",
+      );
 
-        btn.addEventListener('click', function () {
-            var show = input.type === 'password';
-
-            input.type = show ? 'text' : 'password';
-            btn.classList.toggle('is-visible', show);
-            btn.setAttribute('aria-pressed', show ? 'true' : 'false');
-            btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
-
-            if (eyeOn) {
-                eyeOn.hidden = show;
-            }
-            if (eyeOff) {
-                eyeOff.hidden = !show;
-            }
-        });
+      if (eyeOn) {
+        eyeOn.hidden = show;
+      }
+      if (eyeOff) {
+        eyeOff.hidden = !show;
+      }
     });
+  });
 })();

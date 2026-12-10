@@ -9,7 +9,7 @@ class Ukm
 
     public function countUKM(): int
     {
-        $sql = "SELECT COUNT(*) FROM ukm";
+        $sql = "SELECT COALESCE(COUNT(*),0) FROM ukm";
         $stmt = $this->pdo->query($sql);
 
         return (int) $stmt->fetchColumn();
@@ -39,7 +39,7 @@ class Ukm
 
     public function countUkmEvent(int $id_ukm)
     {
-        $sql = "SELECT COUNT(e.id_event) as jumlah_event FROM ukm u 
+        $sql = "SELECT COALESCE(COUNT(e.id_event),0) as jumlah_event FROM ukm u 
         LEFT JOIN admin_ukm ak on u.id_ukm = ak.id_ukm
         LEFT JOIN events e on ak.id_admin_ukm = e.id_pembuat
         GROUP BY u.id_ukm
@@ -53,7 +53,7 @@ class Ukm
 
     public function countPendaftarUkm(int $id_ukm)
     {
-        $sql = "SELECT count(t.id_tiket)
+        $sql = "SELECT COALESCE(count(t.id_tiket),0)
         FROM tiket t
         LEFT JOIN pengguna p on t.id_pengguna=p.id_pengguna
         LEFT JOIN events e on t.id_event = e.id_event
@@ -69,7 +69,7 @@ class Ukm
 
     public function countEventUkmAktif(int $id_ukm)
     {
-        $sql = "SELECT count(*)
+        $sql = "SELECT COALESCE(count(*),0)
         FROM events e
         INNER JOIN admin_ukm ak on e.id_pembuat=ak.id_admin_ukm
         INNER JOIN ukm u on ak.id_ukm=u.id_ukm
@@ -81,7 +81,7 @@ class Ukm
 
     public function countPendapatanUkm(int $id_ukm)
     {
-        $sql = "SELECT SUM(e.harga) FROM tiket t
+        $sql = "SELECT COALESCE(SUM(e.harga),0) FROM tiket t
         INNER JOIN events e on e.id_event = t.id_event
         INNER JOIN admin_ukm ak on e.id_pembuat=ak.id_admin_ukm
         INNER JOIN ukm u on ak.id_ukm=u.id_ukm
@@ -94,7 +94,7 @@ class Ukm
 
     public function countAbsensiUkm(int $id_ukm)
     {
-        $sql = "SELECT count(k.id_kehadiran)
+        $sql = "SELECT COALESCE(count(k.id_kehadiran),0)
         FROM kehadiran k
         INNER JOIN tiket t on k.id_tiket = t.id_tiket
         LEFT JOIN pengguna p on t.id_pengguna=p.id_pengguna

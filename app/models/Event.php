@@ -29,7 +29,7 @@ class Event
 
     public function countEvent(): int
     {
-        $sql = "SELECT COUNT(*) FROM events";
+        $sql = "SELECT COALESCE(COUNT(*),0) FROM events";
         $stmt = $this->pdo->query($sql);
 
         return (int) $stmt->fetchColumn();

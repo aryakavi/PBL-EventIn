@@ -11,7 +11,7 @@ class Tiket
 
     public function countJumlahPendaftar(int $id_event)
     {
-        $sql = "SELECT COUNT(*) AS total
+        $sql = "SELECT COALESCE(COUNT(*)) AS total
             FROM tiket
             WHERE status_bayar = 'Lunas'
             AND id_event = :id_event";
@@ -27,7 +27,7 @@ class Tiket
         do {
             $kode_qr = strtoupper(bin2hex(random_bytes(4)));
 
-            $sql = "SELECT COUNT(*) FROM tiket WHERE kode_qr = :kode_qr";
+            $sql = "SELECT COALESCE(COUNT(*),0) FROM tiket WHERE kode_qr = :kode_qr";
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute(['kode_qr' => $kode_qr]);
 
@@ -133,5 +133,21 @@ class Tiket
             'id_event' => $id_event
         ]);
         return $stmt->fetchColumn();
+    }
+
+    public function getTiketByEventUser(int $id_event, int $id_pengguna)
+    {
+        $sql = "SELECT id_tiket, status_bayar
+            FROM tiket
+            WHERE id_event = :id_event
+            AND id_pengguna = :id_pengguna";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            'id_event' => $id_event,
+            'id_pengguna' => $id_pengguna
+        ]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 }

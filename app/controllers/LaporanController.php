@@ -57,7 +57,7 @@ class LaporanController
             ['label' => 'Total Pendaftar',   'nilai' => $pendaftar,         'tren' => 'Seluruh event semester ini',    'arah' => 'up'],
             ['label' => 'Total Hadir',       'nilai' => $hadir,         'tren' => '89% konversi kehadiran',        'arah' => 'up'],
             ['label' => 'Total Pendapatan',  'nilai' => 'Rp.' . format_angka($this->ukmModel->countPendapatanUkm($id_ukm)), 'tren' => 'Lunas terverifikasi bank',      'arah' => 'up'],
-            ['label' => 'Tingkat Kehadiran', 'nilai' => rtrim(rtrim(number_format(($hadir / $pendaftar) * 100, 1, ',', '.'), '0'), ',') . '%',         'tren' => '+2.4% peningkatan semester lalu', 'arah' => 'up'],
+            ['label' => 'Tingkat Kehadiran', 'nilai' => $pendaftar==0?0:rtrim(rtrim(number_format(($hadir / $pendaftar) * 100, 1, ',', '.'), '0'), ',') . '%',         'tren' => '+2.4% peningkatan semester lalu', 'arah' => 'up'],
         ];
         $eventLaporan = $this->eventModel->getEventByIdUkm($id_ukm);
         $tanggal = $_GET['tanggal'] ?? $_POST['tanggal'] ?? '';

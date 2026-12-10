@@ -48,7 +48,7 @@ if (session_status() === PHP_SESSION_NONE) {
 </head>
 
 <body data-midtrans="<?= $isMidtrans ? 'true' : 'false' ?>">
-    
+
     <!-- Navbar Peserta -->
     <?php require __DIR__ . '/../../includes/navbar.php'; ?>
     <!-- Konten Utama Pembayaran -->
@@ -67,7 +67,7 @@ if (session_status() === PHP_SESSION_NONE) {
         </div>
 
         <!-- Grid 2 Kolom -->
-        <form action="?page=konfirmasi_pembayaran" method="post" enctype="multipart/form-data" class="checkout-grid">
+        <form id="form-pembayaran" action="?page=konfirmasi_pembayaran" method="post" enctype="multipart/form-data" class="checkout-grid">
             <!-- Kolom Kiri: Metode Pembayaran & Upload Bukti -->
             <div class="checkout-left">
                 <section class="checkout-card">
@@ -106,15 +106,15 @@ if (session_status() === PHP_SESSION_NONE) {
                                 <input type="radio" name="metode" value="qris" class="method-radio">
                             </div>
 
-                            <?php if (!$isMidtrans): ?>
-                                <!-- Kotak QR Code (Hanya muncul saat opsi QRIS dipilih pada mode non-midtrans) -->
-                                <div class="qris-preview" id="qris-box" hidden>
-                                    <div class="qris-code" aria-label="Kode QRIS">
-                                        <!-- Ilustrasi SVG QR Code -->
-                                        <?= qr_icon('kecil') ?>
-                                    </div>
+
+                            <div class="qris-preview" id="qris-box" hidden>
+                                <div class="qris-code" aria-label="Kode QRIS">
+                                    <p id="qris-loading">Membuat QRIS...</p>
+                                    <img id="qris-image" src="" alt="QRIS Pembayaran" hidden>
+                                    <p id="qris-error" hidden></p>
                                 </div>
-                            <?php endif; ?>
+                            </div>
+
                         </label>
                     </div>
                 </section>
@@ -178,7 +178,10 @@ if (session_status() === PHP_SESSION_NONE) {
                     </div>
                     <input type="hidden" value="Menunggu" name="status">
                     <input type="hidden" value="<?= $event['id_event'] ?>" name="id_event">
-                    <button type="submit" class="btn btn-primary btn-block">Bayar Sekarang</button>
+                    <input type="hidden" name="order_id" id="order_id" value="">
+                    <button type="submit" id="btn-bayar" class="btn btn-primary btn-block">
+                        Bayar Sekarang
+                    </button>
                 </section>
             </aside>
         </form>

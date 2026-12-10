@@ -1,9 +1,13 @@
+
 <?php
-$host = 'aws-0-ap-southeast-1.pooler.supabase.com';
-$port = '5432';
-$dbname = 'postgres';
-$user = 'postgres.aypwdgvqcizpsnccrfwc';
-$password = '0VGsfE6Teeyu3hIu';
+
+require_once __DIR__ . '/env.php';
+
+$host = $_ENV['SUPABASE_DB_HOST'];
+$port = $_ENV['SUPABASE_DB_PORT'];
+$dbname = $_ENV['SUPABASE_DB_NAME'];
+$user = $_ENV['SUPABASE_DB_USER'];
+$password = $_ENV['SUPABASE_DB_PASSWORD'];
 
 try {
     $pdo = new PDO(
@@ -18,5 +22,4 @@ try {
 } catch (PDOException $e) {
     error_log('Database connection failed: ' . $e->getMessage());
     throw $e;
-}//
-?>
+}

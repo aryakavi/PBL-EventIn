@@ -21,7 +21,7 @@ class ResetPassword
     public function hitungPermintaanJamIni(int $idPengguna): int
     {
         $stmt = $this->pdo->prepare(
-            "SELECT COUNT(*) FROM reset_password
+            "SELECT COALESCE(COUNT(*),0) FROM reset_password
              WHERE id_pengguna = :id AND dibuat_at > now() - interval '1 hour'"
         );
         $stmt->execute([':id' => $idPengguna]);

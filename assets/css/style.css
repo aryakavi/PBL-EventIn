@@ -4093,3 +4093,46 @@ html.smooth-scroll {
         min-width: 220px;
     }
 }
+
+
+/* QRIS Midtrans */
+.qris-preview {
+    width: 100%;
+    padding: 16px 10px;
+    box-sizing: border-box;
+}
+
+.qris-code {
+    width: 100%;
+    max-width: 270px;
+    margin: 0 auto;
+    padding: 12px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+    border-radius: 12px;
+}
+
+#qris-image {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    object-fit: contain;
+}
+
+@media (max-width: 480px) {
+    .qris-preview {
+        padding: 12px 4px;
+    }
+
+    .qris-code {
+        max-width: 220px;
+    }
+
+    #qris-image {
+        max-width: 190px;
+    }
+}

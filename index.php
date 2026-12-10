@@ -1,4 +1,7 @@
 <?php
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+error_reporting(E_ALL);
 date_default_timezone_set('Asia/Jakarta');
 $activeNav = 'home';
 $base = '';
@@ -176,6 +179,7 @@ if ($page === 'detail_event') {
     require __DIR__ . '/app/views/detail-event.php';
 }
 
+
 if ($page === 'pembayaran') {
     require_once __DIR__ . '/app/controllers/PembayaranController.php';
 
@@ -193,28 +197,161 @@ if ($page === 'pembayaran') {
     exit;
 }
 
+
+if ($page === 'buat_qris') {
+    require_once __DIR__ . '/app/controllers/PembayaranController.php';
+
+    header('Content-Type: application/json');
+
+    if (!isset($_SESSION['user'])) {
+        http_response_code(401);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Silakan login terlebih dahulu.'
+        ]);
+        exit;
+    }
+
+    $id_event = (int) ($_POST['id_event'] ?? 0);
+    $id_pengguna = (int) $_SESSION['user']['id_pengguna'];
+
+    $pembayaranController = new PembayaranController($pdo);
+
+    $result = $pembayaranController->buatPembayaranQris(
+        $id_event,
+        $id_pengguna
+    );
+
+    echo json_encode($result);
+    exit;
+}
+
+if ($page === 'webhook_midtrans') {
+    require_once __DIR__ . '/app/controllers/PembayaranController.php';
+
+    header('Content-Type: application/json');
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Method tidak diizinkan.'
+        ]);
+        exit;
+    }
+
+    $rawBody = file_get_contents('php://input');
+    $notification = json_decode($rawBody, true);
+
+    error_log(
+        'MIDTRANS WEBHOOK: order_id=' . ($notification['order_id'] ?? 'TIDAK ADA') .
+            ' | status=' . ($notification['transaction_status'] ?? 'TIDAK ADA') .
+            ' | payment_type=' . ($notification['payment_type'] ?? 'TIDAK ADA')
+    );
+
+    if (!$notification || empty($notification['order_id'])) {
+        http_response_code(400);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Notifikasi tidak valid.'
+        ]);
+        exit;
+    }
+
+    try {
+        $pembayaranController = new PembayaranController($pdo);
+
+        $result = $pembayaranController->prosesWebhookMidtrans($notification);
+
+        http_response_code(200);
+        echo json_encode($result);
+    } catch (Throwable $e) {
+        http_response_code(500);
+
+        echo json_encode([
+            'success' => false,
+            'message' => $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine()
+        ]);
+    }
+
+    exit;
+}
+
+if ($page === 'cek_status_qris') {
+    require_once __DIR__ . '/app/controllers/PembayaranController.php';
+    header('Content-Type: application/json');
+
+    if (!isset($_SESSION['user'])) {
+        http_response_code(401);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Silakan login terlebih dahulu.'
+        ]);
+        exit;
+    }
+
+    $order_id = $_POST['order_id'] ?? '';
+    $id_pengguna = (int) $_SESSION['user']['id_pengguna'];
+
+    $pembayaranController = new PembayaranController($pdo);
+
+    $result = $pembayaranController->cekStatusQris(
+        $order_id,
+        $id_pengguna
+    );
+
+    echo json_encode($result);
+    exit;
+}
+
 if ($page === 'konfirmasi_pembayaran') {
     require_once __DIR__ . '/app/controllers/PendaftaranController.php';
+    require_once __DIR__ . '/app/controllers/PembayaranController.php';
+
     $daftarController = new PendaftaranController($pdo);
-    $result = $daftarController->pesanTiket($_POST['id_event'], $_SESSION['user']['id_pengguna'], $_POST['status']);
-    if (isset($result['status']) && $result['status'] == 'Menunggu') {
-        require __DIR__ . '/app/controllers/PembayaranController.php';
-        $pembayaranController = new PembayaranController($pdo);
-        $pembayaranController->addPembayaran($result['id_tiket']);
+    $pembayaranController = new PembayaranController($pdo);
+    $qrCodeUrl = null;
+    $result = $daftarController->pesanTiket(
+        $_POST['id_event'],
+        $_SESSION['user']['id_pengguna'],
+        $_POST['status']
+    );
+
+    if ($result['success'] && $result['status'] === 'Menunggu') {
+        if ($_POST['metode'] === 'Upload') {
+            $pembayaranController->addPembayaran($result['id_tiket']);
+        }
     }
+
     $status = strtolower($_POST['status']);
-    if ($status == 'lunas') {
+
+    if ($status === 'lunas') {
         $status = 'sukses';
     }
+
     if (!$result['success']) {
         $status = 'gagal';
     }
+
+    if (isset($qris) && !$qris['success']) {
+        $status = 'gagal';
+        $result['message'] = $qris['message'];
+    }
+
     $statusAktif = $konfigurasiStatus[$status];
     $statusAktif['deskripsi'] = $result['message'];
     $transaksiKonfirmasi = $result['detail'];
 
+
+    if ($_POST['metode'] === 'qris') {
+        $transaksiKonfirmasi['metode'] = 'QRIS Midtrans';
+    }
+
     require __DIR__ . '/app/views/konfirmasi-pembayaran.php';
 }
+
 
 if ($page === 'admin/event') {
     $eventController->fetchHalamanEventAdmin();
@@ -329,8 +466,8 @@ if ($page === 'admin/absensi') {
 }
 
 if ($page === 'admin/laporan') {
-    require_once __DIR__.'/app/controllers/LaporanController.php';
-    $laporanController= new LaporanController($pdo);
+    require_once __DIR__ . '/app/controllers/LaporanController.php';
+    $laporanController = new LaporanController($pdo);
     $laporanController->fetchHalamanLaporan($_SESSION['user']['id_ukm']);
     exit;
 }
