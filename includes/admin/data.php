@@ -17,6 +17,7 @@ $organizer = [
 
 $menu = [
     ['label' => 'Dashboard',  'href' => 'admin',       'key' => 'dashboard'],
+    ['label' => 'Admin UKM',  'href' => 'ketum/kelola-admin', 'key' => 'kelola-admin', 'role' => 'ketua-umum'],
     ['label' => 'Event Saya', 'href' => 'admin/event',       'key' => 'event'],
     ['label' => 'Pembayaran', 'href' => 'admin/pembayaran',  'key' => 'pembayaran'],
     ['label' => 'Qr-Checker', 'href' => 'admin/qr',          'key' => 'qr'],
@@ -96,4 +97,12 @@ $profilAdmin = [
     'nomor_induk'  => '2141720001',
     'email'        => 'hmti@polinema.ac.id',
     'telepon'      => '08123456789',
+];
+
+$daftarAdmin = [
+    ['id' => 'ADM-001', 'nama' => 'Budi Santoso',  'nim' => '2141720001', 'ukm' => 'HMTI Polinema',    'email' => 'budimti@polinema.ac.id', 'status' => 'Aktif'],
+    ['id' => 'ADM-002', 'nama' => 'Siti Aminah',   'nim' => '2141720002', 'ukm' => 'BEM Polinema',     'email' => 'siti@polinema.ac.id',    'status' => 'Nonaktif'],
+    ['id' => 'ADM-003', 'nama' => 'Rian Pratama',  'nim' => '2141720003', 'ukm' => 'HME Polinema',     'email' => 'rian@polinema.ac.id',    'status' => 'Aktif'],
+    ['id' => 'ADM-004', 'nama' => 'Dewi Lestari',  'nim' => '2141720004', 'ukm' => 'UKM Riset',        'email' => 'dewi@polinema.ac.id',    'status' => 'Aktif'],
+    ['id' => 'ADM-005', 'nama' => 'Ahmad Dani',    'nim' => '2141720005', 'ukm' => 'GDSC Campus',      'email' => 'ahmad@polinema.ac.id',   'status' => 'Nonaktif'],
 ];

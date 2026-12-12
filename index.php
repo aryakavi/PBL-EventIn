@@ -472,6 +472,12 @@ if ($page === 'admin/laporan') {
     exit;
 }
 
+if($page === 'ketum/kelola-admin'){
+    require_once __DIR__.'/app/controllers/AdminController.php';
+    $adminController= new AdminController($pdo);
+    $adminController->fetchHalamanAdmin();
+}
+
 if ($page === 'home') {
     if (isset($_SESSION['user']['role'])) {
         if ($_SESSION['user']['role'] == 'admin') {
