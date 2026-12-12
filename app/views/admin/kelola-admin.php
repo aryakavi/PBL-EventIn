@@ -2,7 +2,7 @@
 require __DIR__ . '/../../../includes/admin/data.php';
 $halamanAktif = 'kelola-admin';
 
-$aksesDitolak = $roleAdmin !== 'ketua-umum';
+// $aksesDitolak = $roleAdmin !== 'ketua-umum';
 
 $jmlAktif    = count(array_filter($daftarAdmin, fn($a) => $a['status'] === 'Aktif'));
 $jmlNonaktif = count($daftarAdmin) - $jmlAktif;
@@ -31,14 +31,6 @@ $jmlNonaktif = count($daftarAdmin) - $jmlAktif;
         <?php include __DIR__ . '/../../../includes/admin/sidebar.php'; ?>
 
         <main class="content">
-            <?php if ($aksesDitolak): ?>
-                <div class="welcome">
-                    <div>
-                        <h1>Akses Ditolak</h1>
-                        <p>Halaman ini khusus untuk Ketua Umum. Anda tidak memiliki izin untuk mengaksesnya.</p>
-                    </div>
-                </div>
-            <?php else: ?>
                 <section class="kpi kpi-cols-2">
                     <article class="kpi-card">
                         <span class="kpi-label">Admin Aktif</span>
@@ -113,8 +105,6 @@ $jmlNonaktif = count($daftarAdmin) - $jmlAktif;
                             </tbody>
                         </table>
                     </div>
-                </section>
-            <?php endif; ?>
         </main>
     </div>
 

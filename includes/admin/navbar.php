@@ -4,9 +4,12 @@ if (!function_exists('e')) {
     require_once __DIR__ . '/data.php';
 }
 
-$organizer = $organizer ?? ['nama' => 'HMTI', 'role' => 'ORGANIZER', 'inisial' => 'H'];
-$roleAdmin = $roleAdmin ?? '';
-$roleLabel = $roleAdmin === 'ketua-umum' ? 'KETUA UMUM' : $organizer['role'];
+$organizer = [
+    'nama'  => $_SESSION['user']['nama'],
+    'role'  => $_SESSION['user']['id_ketum']==false?'ADMIN':'KETUA UMUM',
+    'inisial' => mb_strtoupper(mb_substr($_SESSION['user']['nama'], 0, 1)),
+];
+$roleLabel = $organizer['role'];
 ?>
 <header class="navbar">
     <div class="navbar-left">

@@ -3,16 +3,10 @@
 
 require_once __DIR__ . '/../data.php';
 
-$organizer = [
-    'nama'  => 'HMTI',
-    'role'  => 'ORGANIZER',
-    'inisial' => 'H',
-];
-
 // Role admin aktif (prototipe). Ubah nilainya untuk simulasi role:
 //   'ketua-umum' -> menu "Admin UKM" muncul & navbar tampil "KETUA UMUM"
 //   nilai lain   -> menu "Admin UKM" disembunyikan
-$roleAdmin = 'ketua-umum';
+// $roleAdmin = 'ketua-umum';
 
 // $daftarQrEvent = [
 //     'simposium-ai'     => 'Simposium Nasional AI',
