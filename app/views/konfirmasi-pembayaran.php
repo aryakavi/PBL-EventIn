@@ -104,7 +104,7 @@ $statusAktif['deskripsi'] = str_replace('{email}', $emailHtml, $statusAktif['des
             <div class="invoice-box">
                 <div class="invoice-top">
                     <div class="invoice-meta">
-                        <span class="invoice-label">NOMOR TRANSAKSI</span>
+                        <span class="invoice-label">KODE TIKET</span>
                         <strong class="invoice-number"><?= e($transaksi['nomor']) ?></strong>
                     </div>
                     <span class="status-pill pill-<?= e($statusAktif['tema']) ?>">

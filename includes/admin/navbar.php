@@ -5,6 +5,8 @@ if (!function_exists('e')) {
 }
 
 $organizer = $organizer ?? ['nama' => 'HMTI', 'role' => 'ORGANIZER', 'inisial' => 'H'];
+$roleAdmin = $roleAdmin ?? '';
+$roleLabel = $roleAdmin === 'ketua-umum' ? 'KETUA UMUM' : $organizer['role'];
 ?>
 <header class="navbar">
     <div class="navbar-left">
@@ -22,7 +24,7 @@ $organizer = $organizer ?? ['nama' => 'HMTI', 'role' => 'ORGANIZER', 'inisial' =
     <div class="navbar-right">
         <div class="profile">
             <span class="profile-name"><?= e($organizer['nama']) ?></span>
-            <span class="profile-role"><?= e($organizer['role']) ?></span>
+            <span class="profile-role"><?= e($roleLabel) ?></span>
         </div>
         <span class="avatar"><?= e($organizer['inisial']) ?></span>
         <div class="user-menu-wrap">

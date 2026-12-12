@@ -18,7 +18,7 @@ $base = '../../';
 
 <body class="page-auth">
 
-    <?php require __DIR__ . '/../../includes/navbar.php'; ?>
+    <?php require __DIR__ . '/../../includes/navbar.php';  ?>
     <?php
     if (isset($_SESSION['registerMessage'])) { ?>
         <script>

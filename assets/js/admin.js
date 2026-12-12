@@ -150,3 +150,39 @@
       alert("Gagal mendeteksi kamera:", error);
     });
 })();
+
+// Aktifkan/nonaktifkan admin UKM (halaman Kelola Admin) — visual saja.
+(function () {
+    var links = document.querySelectorAll('[data-set-admin]');
+
+    if (!links.length) {
+        return;
+    }
+
+    links.forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            var row = link.closest('[data-admin-row]');
+            var badge = row ? row.querySelector('[data-admin-status]') : null;
+            var jadiAktif = link.getAttribute('data-set-admin') === '1';
+
+            if (badge) {
+                badge.textContent = jadiAktif ? 'Aktif' : 'Nonaktif';
+                badge.classList.toggle('badge-success', jadiAktif);
+                badge.classList.toggle('badge-danger', !jadiAktif);
+            }
+
+            if (row) {
+                var linkAktif = row.querySelector('[data-set-admin="1"]');
+                var linkNonaktif = row.querySelector('[data-set-admin="0"]');
+
+                if (linkAktif) {
+                    linkAktif.className = jadiAktif ? 'actions-detail' : 'actions-verify';
+                }
+                if (linkNonaktif) {
+                    linkNonaktif.className = jadiAktif ? 'actions-verify' : 'actions-detail';
+                }
+            }
+        });
+    });
+})();

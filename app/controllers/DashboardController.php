@@ -43,14 +43,6 @@ class DashboardController
 
     public function fetchDashboardAdmin()
     {
-
-        $kpi = [
-            ['label' => 'Total Event',       'nilai' =>  $this->ukmModel->countUkmEvent($_SESSION['user']['id_ukm']),           'tren' => '+4 event baru bulan ini',     'arah' => 'up'],
-            ['label' => 'Total Peserta',     'nilai' =>  $this->ukmModel->countPendaftarUkm($_SESSION['user']['id_ukm']),        'tren' => '+12% pendaftar baru',         'arah' => 'up'],
-            ['label' => 'Pendapatan', 'nilai' =>  'Rp'.format_angka($this->ukmModel->countPendapatanUkm($_SESSION['user']['id_ukm'])), 'tren' => '+8.4% vs target',             'arah' => 'up'],
-            ['label' => 'Event Aktif',       'nilai' => $this->ukmModel->countEventUkmAktif($_SESSION['user']['id_ukm']),            'tren' => '3 memerlukan absensi hari ini', 'arah' => 'down'],
-        ];
-
         if (!isset($_SESSION['user'])) {
             header('Location: ?page=login');
             exit;
@@ -61,6 +53,14 @@ class DashboardController
             header('Location: ./');
             exit;
         };
+
+        $kpi = [
+            ['label' => 'Total Event',       'nilai' =>  $this->ukmModel->countUkmEvent($_SESSION['user']['id_ukm']),           'tren' => '+4 event baru bulan ini',     'arah' => 'up'],
+            ['label' => 'Total Peserta',     'nilai' =>  $this->ukmModel->countPendaftarUkm($_SESSION['user']['id_ukm']),        'tren' => '+12% pendaftar baru',         'arah' => 'up'],
+            ['label' => 'Pendapatan', 'nilai' =>  'Rp'.format_angka($this->ukmModel->countPendapatanUkm($_SESSION['user']['id_ukm'])), 'tren' => '+8.4% vs target',             'arah' => 'up'],
+            ['label' => 'Event Aktif',       'nilai' => $this->ukmModel->countEventUkmAktif($_SESSION['user']['id_ukm']),            'tren' => '3 memerlukan absensi hari ini', 'arah' => 'down'],
+        ];
+
         $aktivitas = [];
         $getAktivitas = $this->tiketModel->getTiketByUkmID($_SESSION['user']['id_ukm']);
         foreach ($getAktivitas as $ak) {

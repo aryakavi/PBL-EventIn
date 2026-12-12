@@ -5,9 +5,7 @@ error_reporting(E_ALL);
 date_default_timezone_set('Asia/Jakarta');
 $activeNav = 'home';
 $base = '';
-
 ob_start();
-
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -472,10 +470,16 @@ if ($page === 'admin/laporan') {
     exit;
 }
 
-if($page === 'ketum/kelola-admin'){
-    require_once __DIR__.'/app/controllers/AdminController.php';
-    $adminController= new AdminController($pdo);
+if ($page === 'ketum/kelola-admin') {
+    require_once __DIR__ . '/app/controllers/AdminController.php';
+    $adminController = new AdminController($pdo);
     $adminController->fetchHalamanAdmin();
+}
+
+if ($page === 'status_admin' && $_SERVER['REQUEST_METHOD'] == 'POST') {
+    require_once __DIR__ . '/app/controllers/AdminController.php';
+    $adminController = new AdminController($pdo);
+    $adminController->ubahStatusAdmin($_POST['id_admin_ukm'], filter_var($_POST['status'], FILTER_VALIDATE_BOOLEAN));
 }
 
 if ($page === 'home') {

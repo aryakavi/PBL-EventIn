@@ -483,6 +483,21 @@ ul {
     color: var(--orange);
 }
 
+.actions button {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    cursor: pointer;
+}
+
+.actions button:hover {
+    color: var(--orange);
+}
+
 /* ===== Halaman Kelola Event (Filter, Badge, Pagination, Form) ===== */
 .filter-bar {
     display: flex;
@@ -1046,6 +1061,11 @@ ul {
 .kpi-cols-3 {
     grid-template-columns: repeat(3, 1fr);
     margin-bottom: 0;
+}
+
+/* Grid 2 Kolom untuk Statistik Admin UKM */
+.kpi-cols-2 {
+    grid-template-columns: repeat(2, 1fr);
 }
 
 /* ===== Halaman Laporan & Analitik ===== */

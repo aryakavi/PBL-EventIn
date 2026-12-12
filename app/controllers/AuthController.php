@@ -4,7 +4,7 @@ require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/Event.php';
 require_once __DIR__ . '/../models/Ukm.php';
 require_once __DIR__ . '/../models/AdminUkm.php';
-
+require_once __DIR__ . '/../models/KetuaUmum.php';
 
 class AuthController
 {
@@ -12,6 +12,7 @@ class AuthController
     private Event $eventModel;
     private Ukm $ukmModel;
     private AdminUkm $adminModel;
+    private KetuaUmum $ketumModel;
 
     public function __construct(PDO $pdo)
     {
@@ -19,6 +20,7 @@ class AuthController
         $this->eventModel = new Event($pdo);
         $this->ukmModel = new Ukm($pdo);
         $this->adminModel = new AdminUkm($pdo);
+        $this->ketumModel = new KetuaUmum($pdo);
 
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
@@ -223,7 +225,7 @@ class AuthController
                 'success' => false,
                 'message' => 'Email atau password salah.'
             ];
-        }
+        } 
 
         session_regenerate_id(true);
 
@@ -236,8 +238,17 @@ class AuthController
 
         if ($user['role'] == 'admin') {
             $admin = $this->userModel->findAdminUkm($user['id_pengguna']);
+            if ($admin['status']!='Aktif') {
+                unset($_SESSION['user']);
+                return [
+                    'success'=>false,
+                    'message'=>'Akun admin anda belum dikonfirmasi'
+                ];
+            }
+            $id_ketum= $this->ketumModel->getIdKetumByIdAdmin($admin['id_admin_ukm']); 
             $_SESSION['user']['id_admin_ukm']=$admin['id_admin_ukm'];
             $_SESSION['user']['id_ukm']=$admin['id_ukm'];
+            $_SESSION['user']['id_ketum']=$id_ketum;
         }
 
         return [

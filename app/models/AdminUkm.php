@@ -58,4 +58,68 @@ class AdminUkm
             throw $e;
         }
     }
+
+    public function getAllAdmin()
+    {
+        $sql = "SELECT u.nama, u.nim, u.email,
+        ak.status, ak.id_admin_ukm, uk.singkatan FROM admin_ukm ak 
+        INNER JOIN pengguna u ON ak.id_pengguna = u.id_pengguna
+        INNER JOIN ukm uk on uk.id_ukm = ak.id_ukm
+        LEFT JOIN ketum k ON k.id_admin_ukm=ak.id_admin_ukm
+        WHERE k.id_ketum is null
+        ORDER BY u.id_pengguna";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function nonAktifkanAdmin(int $id_admin_ukm)
+    {
+        try {
+            $this->pdo->beginTransaction();
+
+            $sql = "UPDATE admin_ukm SET status = 'Nonaktif'
+                WHERE id_admin_ukm = :id_admin_ukm";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute([
+                'id_admin_ukm' => $id_admin_ukm
+            ]);
+
+            $this->pdo->commit();
+
+            return $stmt->rowCount() > 0;
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+    public function aktifkanAdmin(int $id_admin_ukm)
+    {
+        try {
+            $this->pdo->beginTransaction();
+
+            $sql = "UPDATE admin_ukm SET status = 'Aktif'
+                WHERE id_admin_ukm = :id_admin_ukm";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute([
+                'id_admin_ukm' => $id_admin_ukm
+            ]);
+
+            $this->pdo->commit();
+
+            return $stmt->rowCount() > 0;
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
+    }
 }
