@@ -501,6 +501,13 @@ if ($page === 'status_admin' && $_SERVER['REQUEST_METHOD'] == 'POST') {
     $adminController->ubahStatusAdmin($_POST['id_admin_ukm'], filter_var($_POST['status'], FILTER_VALIDATE_BOOLEAN));
 }
 
+if ($page === 'profile') {
+    require_once __DIR__ . '/app/controllers/PenggunaController.php';
+    $penggunaController = new PenggunaController($pdo);
+    $penggunaController->fetchHalamanEditProfile();
+    exit;
+}
+
 if ($page === 'home') {
     if (isset($_SESSION['user']['role'])) {
         if ($_SESSION['user']['role'] == 'admin') {

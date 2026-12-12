@@ -60,7 +60,7 @@ $user = $_SESSION['user'] ?? null;
                     <?php if ($login): ?>
                         <div class="mobile-menu-divider"></div>
 
-                        <a href="#" class="user-menu-item">Edit Profil</a>
+                        <a href="?page=profile" class="user-menu-item">Profil</a>
                         <a href="?page=logout" class="user-menu-item user-menu-item--danger">Logout</a>
                     <?php endif; ?>
 

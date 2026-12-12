@@ -21,7 +21,7 @@ $menu = [
     ['label' => 'Pembayaran', 'href' => 'admin/pembayaran',  'key' => 'pembayaran'],
     ['label' => 'Qr-Checker', 'href' => 'admin/qr',          'key' => 'qr'],
     ['label' => 'Laporan',    'href' => 'admin/laporan',     'key' => 'laporan'],
-    ['label' => 'Profil',     'href' => 'profil',      'key' => 'profil',  'mobile' => true],
+    ['label' => 'Profil',     'href' => 'profile',      'key' => 'profil',  'mobile' => true],
 ];
 
 $menuLogout = ['label' => 'Logout', 'href' => 'logout', 'key' => 'logout'];

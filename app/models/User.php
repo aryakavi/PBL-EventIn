@@ -22,7 +22,8 @@ class User
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function findAdminUkm(int $idPengguna){
+    public function findAdminUkm(int $idPengguna)
+    {
         $sql = "SELECT *
                 FROM admin_ukm
                 WHERE id_pengguna = :id_pengguna";
@@ -68,5 +69,41 @@ class User
         ]);
 
         return (int) $stmt->fetchColumn();
+    }
+
+    public function getProfile(int $idPengguna): array|false
+    {
+        $sql = "SELECT nama, nim, email, no_hp, role
+            FROM pengguna
+            WHERE id_pengguna = :id_pengguna";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            'id_pengguna' => $idPengguna
+        ]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function updateProfile(
+        int $idPengguna,
+        string $nama,
+        ?string $nim,
+        ?string $noHp
+    ): bool {
+        $sql = "UPDATE pengguna
+            SET nama = :nama,
+                nim = :nim,
+                no_hp = :no_hp
+            WHERE id_pengguna = :id_pengguna";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            'nama' => $nama,
+            'nim' => $nim,
+            'no_hp' => $noHp,
+            'id_pengguna' => $idPengguna
+        ]);
     }
 }

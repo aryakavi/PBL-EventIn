@@ -6,24 +6,13 @@ if (!isset($_SESSION['user'])) {
 $base      = '../../';
 $activeNav = '';
 
-require __DIR__ . '/../../includes/data.php';
+require_once __DIR__ . '/../../includes/data.php';
 
 // Anggap pengguna sudah login (auth asli belum tersambung).
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-
-// Jika form disimpan, perbarui data tampilan sementara lalu kembali ke mode lihat profil.
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $profil['nama_lengkap'] = trim($_POST['nama_lengkap'] ?? '') ?: $profil['nama_lengkap'];
-    $profil['nomor_induk']  = trim($_POST['nomor_induk'] ?? '') ?: $profil['nomor_induk'];
-    $profil['email']        = trim($_POST['email'] ?? '') ?: $profil['email'];
-    $profil['telepon']      = trim($_POST['telepon'] ?? '') ?: $profil['telepon'];
-
-    header('Location: profil.php');
-    exit;
-}
 
 $isEdit = isset($_GET['mode']) && $_GET['mode'] === 'edit';
 ?>
@@ -44,7 +33,7 @@ $isEdit = isset($_GET['mode']) && $_GET['mode'] === 'edit';
     <!-- Navbar ringkas: tombol kembali & akun -->
     <header class="navbar user-navbar">
         <div class="navbar-left">
-            <a href="<?= e($base . $routes['home']) ?>" class="navbar-back" aria-label="Kembali"><?= icon('arrow-left') ?></a>
+            <a href="javascript:history.back()" class="navbar-back" aria-label="Kembali"><?= icon('arrow-left') ?></a>
             <span class="logo-box">EI</span>
             <strong class="brand-name">EventIn</strong>
         </div>
@@ -58,7 +47,7 @@ $isEdit = isset($_GET['mode']) && $_GET['mode'] === 'edit';
             <div class="user-menu-wrap">
                 <button class="user-menu-btn" type="button" aria-label="Menu akun" aria-expanded="false"><?= icon('menu') ?></button>
                 <div class="user-menu-dropdown" hidden>
-                    <a href="profil.php" class="user-menu-item">Edit Profil</a>
+                    <a href="?page=profile" class="user-menu-item">Edit Profil</a>
                     <a href="#" class="user-menu-item user-menu-item--danger">Logout</a>
                 </div>
             </div>
@@ -73,7 +62,7 @@ $isEdit = isset($_GET['mode']) && $_GET['mode'] === 'edit';
                     <h1>Profil Anda</h1>
                     <p>Kelola Informasi Akun Anda</p>
                 </div>
-                <a href="?mode=edit" class="btn btn-primary btn-icon">
+                <a href="?page=profile&mode=edit" class="btn btn-primary btn-icon">
                     <span>&#9998;</span> Edit Data
                 </a>
             </div>
@@ -112,7 +101,7 @@ $isEdit = isset($_GET['mode']) && $_GET['mode'] === 'edit';
 
         <?php else: ?>
             <!-- ================= TAMPILAN 2: EDIT DATA PROFIL ================= -->
-            <a href="profil.php" class="profile-back-link"><?= icon('arrow-left') ?> Kembali ke Profil</a>
+            <a href="?page=profile" class="profile-back-link"><?= icon('arrow-left') ?> Kembali ke Profil</a>
 
             <div class="profile-page-header">
                 <div>
@@ -137,13 +126,13 @@ $isEdit = isset($_GET['mode']) && $_GET['mode'] === 'edit';
                     <p>Pastikan data yang Anda masukkan benar dan dapat dihubungi.</p>
                 </div>
 
-                <form action="profil.php" method="post">
+                <form action="?page=profile&mode=edit" method="post">
                     <div class="profile-form-grid">
                         <div class="form-group">
                             <label for="nama_lengkap">Nama Lengkap</label>
                             <input type="text" id="nama_lengkap" name="nama_lengkap" class="profile-input"
                                 value="<?= e($profil['nama_lengkap']) ?>"
-                                placeholder="Masukkan nama lengkap">
+                                placeholder="Masukkan nama lengkap" required>
                         </div>
 
                         <div class="form-group">
@@ -157,7 +146,7 @@ $isEdit = isset($_GET['mode']) && $_GET['mode'] === 'edit';
                             <label for="email">Email Pribadi</label>
                             <input type="email" id="email" name="email" class="profile-input"
                                 value="<?= e($profil['email']) ?>"
-                                placeholder="Masukkan email pribadi">
+                                placeholder="Masukkan email pribadi" disabled>
                             <span class="field-hint">Gunakan alamat email pribadi Anda.</span>
                         </div>
 
@@ -165,7 +154,7 @@ $isEdit = isset($_GET['mode']) && $_GET['mode'] === 'edit';
                             <label for="telepon">Nomor Telepon (WhatsApp)</label>
                             <input type="text" id="telepon" name="telepon" class="profile-input"
                                 value="<?= e($profil['telepon']) ?>"
-                                placeholder="Masukkan nomor WhatsApp">
+                                placeholder="Masukkan nomor WhatsApp" required>
                             <span class="field-hint">Gunakan nomor aktif yang terhubung dengan WhatsApp.</span>
                         </div>
                     </div>
@@ -179,8 +168,8 @@ $isEdit = isset($_GET['mode']) && $_GET['mode'] === 'edit';
                     <!-- Footer Tombol Simpan & Batal -->
                     <div class="profile-form-footer">
                         <span class="footer-note">Perubahan disimpan setelah Anda menekan tombol simpan.</span>
-                        <div class="profile-form-actions">
-                            <a href="profil.php" class="btn btn-outline">Batal</a>
+                        <div class="proAfile-form-actions">
+                            <a href="?page=profile" class="btn btn-outline">Batal</a>
                             <button type="submit" class="btn btn-primary btn-icon">
                                 <span>&#128190;</span> Simpan Perubahan
                             </button>

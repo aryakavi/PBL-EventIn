@@ -47,7 +47,7 @@ require __DIR__ . '/../../../includes/head.php';
                         <h1>Profil Penyelenggara</h1>
                         <p>Kelola Informasi Akun Anda</p>
                     </div>
-                    <a href="?mode=edit" class="btn btn-primary btn-icon">
+                    <a href="?page=profile&mode=edit" class="btn btn-primary btn-icon">
                         <span>&#9998;</span> Edit Data
                     </a>
                 </div>
@@ -63,7 +63,6 @@ require __DIR__ . '/../../../includes/head.php';
                 <!-- Kartu Informasi Detail -->
                 <section class="profile-detail-card">
                     <h3 class="profile-card-title">Informasi Pribadi</h3>
-
                     <dl class="profile-info-list">
                         <div class="profile-info-row">
                             <dt>Nama Lengkap</dt>
@@ -86,7 +85,7 @@ require __DIR__ . '/../../../includes/head.php';
 
             <?php else: ?>
                 <!-- ================= TAMPILAN 2: EDIT DATA PROFIL ================= -->
-                <a href="profil.php" class="profile-back-link"><?= icon('arrow-left') ?> Kembali ke Profil</a>
+                <a href="?page=profile" class="profile-back-link"><?= icon('arrow-left') ?> Kembali ke Profil</a>
 
                 <div class="profile-page-header">
                     <div>
