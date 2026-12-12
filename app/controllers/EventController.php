@@ -69,26 +69,89 @@ class EventController
 
     public function fetchHalamanEventAdmin()
     {
-        $daftarEvent = [
-            // ['nama' => 'Simposium Nasional AI 2026',    'tanggal' => '25 April 2026', 'lokasi' => 'Gedung Rektorat',     'peserta' => '120/150', 'status' => 'Aktif',   'kategori' => 'Seminar'],
-            // ['nama' => 'Workshop No-Code App Maker',    'tanggal' => '28 April 2026', 'lokasi' => 'Lab Multimedia D',    'peserta' => '35/50',   'status' => 'Aktif',   'kategori' => 'Workshop'],
-            // ['nama' => 'Webinar Kewirausahaan Startup', 'tanggal' => '02 Mei 2026',   'lokasi' => 'Online Zoom Meeting', 'peserta' => '250/300', 'status' => 'Draft',   'kategori' => 'Webinar'],
-            // ['nama' => 'Kompetisi UI/UX Nasional',      'tanggal' => '15 Mei 2026',   'lokasi' => 'Gedung Teater Utama', 'peserta' => '80/100',  'status' => 'Aktif',   'kategori' => 'Kompetisi'],
-            // ['nama' => 'Coding Camp Mahasiswa 2026',    'tanggal' => '01 Juni 2026',  'lokasi' => 'Aula Gedung C',       'peserta' => '12/40',   'status' => 'Draft',   'kategori' => 'Workshop'],
-            // ['nama' => 'Pelepasan Alumni & Job Fair',   'tanggal' => '10 Juni 2026',  'lokasi' => 'Plaza Kampus Utama',  'peserta' => '500/500', 'status' => 'Selesai', 'kategori' => 'Seminar'],
-        ];
+        if (!isset($_SESSION['user'])) {
+            header('Location: ?page=login');
+            exit;
+        }
 
+        if ($_SESSION['user']['role'] !== 'admin') {
+            http_response_code(403);
+            header('Location: ./');
+            exit;
+        }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['buat_event_baru'])) {
+            unset($_SESSION['edit_event_id']);
+
+            header('Location: ?page=admin/event#form-event');
+            exit;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['batal_edit_event'])) {
+            unset($_SESSION['edit_event_id']);
+
+            header('Location: ?page=admin/event#form-event');
+            exit;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['pilih_edit_event'])) {
+            $idEvent = filter_var($_POST['id_event'] ?? null, FILTER_VALIDATE_INT);
+
+            if (!$idEvent) {
+                header('Location: ?page=admin/event');
+                exit;
+            }
+
+            $event = $this->eventModel->getEventForEdit(
+                $idEvent,
+                $_SESSION['user']['id_ukm']
+            );
+
+            if (!$event) {
+                $_SESSION['addEvent'] = [
+                    'success' => false,
+                    'message' => 'Event tidak ditemukan atau bukan milik UKM Anda.'
+                ];
+
+                header('Location: ?page=admin/event');
+                exit;
+            }
+
+            $_SESSION['edit_event_id'] = $idEvent;
+
+            header('Location: ?page=admin/event#form-event');
+            exit;
+        }
+
+        $editEvent = null;
+
+        if (isset($_SESSION['edit_event_id'])) {
+            $editEvent = $this->eventModel->getEventForEdit(
+                $_SESSION['edit_event_id'],
+                $_SESSION['user']['id_ukm']
+            );
+
+            if (!$editEvent) {
+                unset($_SESSION['edit_event_id']);
+            }
+        }
+        $daftarEvent = [];
         $events = $this->eventModel->getEventByIdUkm($_SESSION['user']['id_ukm']);
         foreach ($events as $e) {
-            $status=strtotime($e['tanggal_selesai'])>=time()?'Aktif':'Selesai';
-            $peserta=$this->tiketModel->countJumlahPendaftar($e['id_event']);
-            $daftarEvent[]=[
-                'nama'=>$e['nama_event'],
-                'tanggal'=>$e['tanggal_mulai'],
-                'lokasi'=>$e['lokasi'],
-                'peserta'=> $peserta.'/'.$e['kuota'],
-                'status'=>$status,
-                'kategori'=>$e['nama_kategori']
+            $status = strtotime($e['tanggal_selesai']) >= time() ? 'Aktif' : 'Selesai';
+            $peserta = $this->tiketModel->countJumlahPendaftar($e['id_event']);
+            $daftarEvent[] = [
+                'id_event' => $e['id_event'],
+                'nama' => $e['nama_event'],
+                'tanggal' => $e['tanggal_mulai'],
+                'lokasi' => $e['lokasi'],
+                'peserta' => $peserta . '/' . $e['kuota'],
+                'status' => $status,
+                'kategori' => $e['nama_kategori'],
+                'deskripsi' => $e['deskripsi'],
+                'tanggal_mulai' => $e['tanggal_mulai'],
+                'tanggal_selesai' => $e['tanggal_selesai'],
+                'kuota' => $e['kuota'],
+                'harga' => $e['harga']
             ];
         }
         if (!isset($_SESSION['user'])) {
@@ -104,5 +167,71 @@ class EventController
         $categories = $this->categoryModel->getAll();
         // var_dump($category);
         require __DIR__ . '/../views/admin/event.php';
+    }
+
+    public function updateEvent(array $data)
+    {
+        $idEvent = filter_var($data['id_event'] ?? null, FILTER_VALIDATE_INT);
+
+        if (
+            !$idEvent || !isset($_SESSION['edit_event_id']) ||
+            $idEvent != $_SESSION['edit_event_id']
+        ) {
+            header('Location: ?page=admin/event');
+            exit;
+        }
+
+        $eventLama = $this->eventModel->getEventForEdit(
+            $idEvent,
+            $_SESSION['user']['id_ukm']
+        );
+
+        if (!$eventLama) {
+            unset($_SESSION['edit_event_id']);
+            header('Location: ?page=admin/event');
+            exit;
+        }
+
+        try {
+            $poster = $eventLama['poster'];
+
+            if (
+                isset($_FILES['poster']) &&
+                $_FILES['poster']['error'] !== UPLOAD_ERR_NO_FILE
+            ) {
+                $poster = $this->storageModel->upload($_FILES['poster'], 'events');
+            }
+
+            $result = $this->eventModel->update(
+                $idEvent,
+                $_SESSION['user']['id_ukm'],
+                $data['id_kategori'],
+                $data['nama_event'],
+                $data['deskripsi'],
+                $data['tanggal_mulai'] . ' ' . $data['jam_mulai'],
+                $data['tanggal_selesai'] . ' ' . $data['jam_selesai'],
+                $data['lokasi'],
+                $data['kuota'],
+                $poster
+            );
+
+            if ($result['success']) {
+                if ($poster !== $eventLama['poster']) {
+                    $this->storageModel->delete($eventLama['poster']);
+                }
+
+                unset($_SESSION['edit_event_id']);
+            }
+
+            $_SESSION['addEvent'] = $result;
+        } catch (Exception $e) {
+            $_SESSION['addEvent'] = [
+                'success' => false,
+                'message' => $e->getMessage()
+            ];
+        }
+
+        header('Location: ?page=admin/event');
+        exit;
     }
 }

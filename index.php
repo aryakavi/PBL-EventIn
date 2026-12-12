@@ -375,6 +375,25 @@ if ($page === 'admin/tambah-event') {
     exit;
 }
 
+if ($page === 'admin/update-event') {
+    if (!isset($_SESSION['user'])) {
+        header('Location: ?page=login');
+        exit;
+    }
+
+    if ($_SESSION['user']['role'] !== 'admin') {
+        http_response_code(403);
+        header('Location: ./');
+        exit;
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $eventController->updateEvent($_POST);
+    }
+
+    exit;
+}
+
 if ($page == 'admin/konfirmasi_pembayaran' && $_SERVER['REQUEST_METHOD'] == 'POST') {
     require_once __DIR__ . '/app/controllers/PembayaranController.php';
     $pembayaranController = new PembayaranController($pdo);

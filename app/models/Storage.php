@@ -70,6 +70,30 @@ class Storage
         return $filename;
     }
 
+    public function delete(string $path): bool
+    {
+        $url = $this->supabaseUrl . '/storage/v1/object/'
+            . $this->bucket . '/' . $path;
+
+        $ch = curl_init($url);
+
+        curl_setopt_array($ch, [
+            CURLOPT_CUSTOMREQUEST => 'DELETE',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'apikey: ' . $this->apiKey,
+                'Authorization: Bearer ' . $this->apiKey
+            ]
+        ]);
+
+        $response = curl_exec($ch);
+        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        curl_close($ch);
+
+        return $response !== false && $status >= 200 && $status < 300;
+    }
+
     public function getImage(string $path)
     {
         return $this->supabaseUrl . '/storage/v1/object/public/'

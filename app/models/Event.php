@@ -94,7 +94,7 @@ class Event
     public function getEventByIdUkm(int $idUkm)
     {
         $sql = "SELECT e.nama_event, e.id_event, e.tanggal_mulai,e.tanggal_selesai, 
-        e.harga, e.lokasi, e.kuota, k.nama_kategori FROM events e
+        e.harga, e.lokasi, e.kuota, e.deskripsi,  k.nama_kategori FROM events e
         LEFT JOIN kategori_event k on e.id_kategori = k.id_kategori
         INNER JOIN admin_ukm ak on e.id_pembuat= ak.id_admin_ukm
         INNER JOIN ukm u on ak.id_ukm = u.id_ukm
@@ -166,6 +166,13 @@ class Event
             return [
                 "success" => false,
                 "message" => "Format tanggal event tidak valid."
+            ];
+        }
+
+        if ($mulai >= $selesai) {
+            return [
+                'success' => false,
+                'message' => 'Tanggal dan jam mulai harus lebih awal dari tanggal dan jam selesai.'
             ];
         }
 
@@ -255,6 +262,7 @@ class Event
             ];
         }
     }
+
     public function getIdEventByIdTiket(int $id_tiket)
     {
         $sql = "SELECT id_event FROM tiket WHERE id_tiket = :id_tiket";
@@ -263,5 +271,159 @@ class Event
             "id_tiket" => $id_tiket
         ]);
         return (int) $stmt->fetchColumn();
+    }
+
+    public function getEventForEdit(int $idEvent, int $idUkm): array|false
+    {
+        $sql = "SELECT
+                e.id_event,
+                e.id_kategori,
+                e.nama_event,
+                e.deskripsi,
+                e.tanggal_mulai,
+                e.tanggal_selesai,
+                e.lokasi,
+                e.kuota,
+                e.harga,
+                e.poster
+            FROM events e
+            INNER JOIN admin_ukm ak
+                ON e.id_pembuat = ak.id_admin_ukm
+            WHERE e.id_event = :id_event
+                AND ak.id_ukm = :id_ukm";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            'id_event' => $idEvent,
+            'id_ukm' => $idUkm
+        ]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function update(
+        int $id_event,
+        int $id_ukm,
+        $id_kategori,
+        $nama_event,
+        $deskripsi,
+        $tanggal_mulai,
+        $tanggal_selesai,
+        $lokasi,
+        $kuota,
+        $poster
+    ): array {
+        try {
+            $mulai = new DateTime($tanggal_mulai);
+            $selesai = new DateTime($tanggal_selesai);
+            $batasTanggal = new DateTime('today');
+            $batasTanggal->modify('+2 days');
+        } catch (Exception $e) {
+            return [
+                'success' => false,
+                'message' => 'Format tanggal event tidak valid.'
+            ];
+        }
+
+        $stmtTanggal = $this->pdo->prepare("
+    SELECT tanggal_mulai
+    FROM events
+    WHERE id_event = :id_event
+    AND id_pembuat IN (
+        SELECT id_admin_ukm
+        FROM admin_ukm
+        WHERE id_ukm = :id_ukm
+    )
+");
+
+        $stmtTanggal->execute([
+            'id_event' => $id_event,
+            'id_ukm' => $id_ukm
+        ]);
+
+        $tanggalLama = $stmtTanggal->fetchColumn();
+
+        if ($tanggalLama === false) {
+            return [
+                'success' => false,
+                'message' => 'Event tidak ditemukan.'
+            ];
+        }
+
+        $tanggalLama = new DateTime($tanggalLama);
+        $tanggalBaru = new DateTime($tanggal_mulai);
+
+        if ($tanggalBaru->format('Y-m-d') !== $tanggalLama->format('Y-m-d')) {
+            if ($mulai < $batasTanggal) {
+                return [
+                    'success' => false,
+                    'message' => 'Tanggal mulai baru minimal dua hari dari hari ini.'
+                ];
+            }
+        }
+
+        if ($mulai >= $selesai) {
+            return [
+                'success' => false,
+                'message' => 'Tanggal dan jam mulai harus lebih awal dari tanggal dan jam selesai.'
+            ];
+        }
+        
+        if (empty(trim($nama_event)) || empty(trim($deskripsi)) || empty(trim($lokasi))) {
+            return [
+                'success' => false,
+                'message' => 'Semua informasi event wajib diisi.'
+            ];
+        }
+
+        if (!filter_var($id_kategori, FILTER_VALIDATE_INT) || $id_kategori <= 0) {
+            return [
+                'success' => false,
+                'message' => 'Kategori event wajib dipilih.'
+            ];
+        }
+
+        if (!filter_var($kuota, FILTER_VALIDATE_INT) || $kuota <= 0) {
+            return [
+                'success' => false,
+                'message' => 'Kuota harus berupa bilangan bulat lebih dari 0.'
+            ];
+        }
+
+        $sql = "UPDATE events
+            SET id_kategori = :id_kategori,
+                nama_event = :nama_event,
+                deskripsi = :deskripsi,
+                tanggal_mulai = :tanggal_mulai,
+                tanggal_selesai = :tanggal_selesai,
+                lokasi = :lokasi,
+                kuota = :kuota,
+                poster = :poster
+            WHERE id_event = :id_event
+            AND id_pembuat IN (
+                SELECT id_admin_ukm
+                FROM admin_ukm
+                WHERE id_ukm = :id_ukm
+            )";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'id_kategori' => $id_kategori,
+            'nama_event' => trim($nama_event),
+            'deskripsi' => trim($deskripsi),
+            'tanggal_mulai' => $tanggal_mulai,
+            'tanggal_selesai' => $tanggal_selesai,
+            'lokasi' => trim($lokasi),
+            'kuota' => $kuota,
+            'poster' => $poster,
+            'id_event' => $id_event,
+            'id_ukm' => $id_ukm
+        ]);
+
+        return [
+            'success' => $stmt->rowCount() >= 0,
+            'message' => 'Event berhasil diperbarui.'
+        ];
     }
 }

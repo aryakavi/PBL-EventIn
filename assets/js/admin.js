@@ -153,36 +153,67 @@
 
 // Aktifkan/nonaktifkan admin UKM (halaman Kelola Admin) — visual saja.
 (function () {
-    var links = document.querySelectorAll('[data-set-admin]');
+  var links = document.querySelectorAll("[data-set-admin]");
 
-    if (!links.length) {
-        return;
-    }
+  if (!links.length) {
+    return;
+  }
 
-    links.forEach(function (link) {
-        link.addEventListener('click', function (e) {
-            e.preventDefault();
-            var row = link.closest('[data-admin-row]');
-            var badge = row ? row.querySelector('[data-admin-status]') : null;
-            var jadiAktif = link.getAttribute('data-set-admin') === '1';
+  links.forEach(function (link) {
+    link.addEventListener("click", function (e) {
+      e.preventDefault();
+      var row = link.closest("[data-admin-row]");
+      var badge = row ? row.querySelector("[data-admin-status]") : null;
+      var jadiAktif = link.getAttribute("data-set-admin") === "1";
 
-            if (badge) {
-                badge.textContent = jadiAktif ? 'Aktif' : 'Nonaktif';
-                badge.classList.toggle('badge-success', jadiAktif);
-                badge.classList.toggle('badge-danger', !jadiAktif);
-            }
+      if (badge) {
+        badge.textContent = jadiAktif ? "Aktif" : "Nonaktif";
+        badge.classList.toggle("badge-success", jadiAktif);
+        badge.classList.toggle("badge-danger", !jadiAktif);
+      }
 
-            if (row) {
-                var linkAktif = row.querySelector('[data-set-admin="1"]');
-                var linkNonaktif = row.querySelector('[data-set-admin="0"]');
+      if (row) {
+        var linkAktif = row.querySelector('[data-set-admin="1"]');
+        var linkNonaktif = row.querySelector('[data-set-admin="0"]');
 
-                if (linkAktif) {
-                    linkAktif.className = jadiAktif ? 'actions-detail' : 'actions-verify';
-                }
-                if (linkNonaktif) {
-                    linkNonaktif.className = jadiAktif ? 'actions-verify' : 'actions-detail';
-                }
-            }
-        });
+        if (linkAktif) {
+          linkAktif.className = jadiAktif ? "actions-detail" : "actions-verify";
+        }
+        if (linkNonaktif) {
+          linkNonaktif.className = jadiAktif
+            ? "actions-verify"
+            : "actions-detail";
+        }
+      }
     });
+  });
 })();
+
+// Toggle detail event (halaman Kelola Event).
+(function () {
+  var buttons = document.querySelectorAll("[data-event-toggle]");
+
+  if (!buttons.length) {
+    return;
+  }
+
+  buttons.forEach(function (button) {
+    button.addEventListener("click", function (e) {
+      e.preventDefault();
+
+      var index = button.getAttribute("data-event-toggle");
+      var detail = document.getElementById("event-detail-" + index);
+
+      if (!detail) {
+        return;
+      }
+
+      var sedangTerbuka = !detail.hidden;
+
+      detail.hidden = sedangTerbuka;
+      button.setAttribute("aria-expanded", sedangTerbuka ? "false" : "true");
+    });
+  });
+})();
+
+
