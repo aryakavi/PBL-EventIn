@@ -13,7 +13,6 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-
 $isEdit = isset($_GET['mode']) && $_GET['mode'] === 'edit';
 ?>
 <!DOCTYPE html>
@@ -29,7 +28,6 @@ $isEdit = isset($_GET['mode']) && $_GET['mode'] === 'edit';
 </head>
 
 <body>
-
     <!-- Navbar ringkas: tombol kembali & akun -->
     <header class="navbar user-navbar">
         <div class="navbar-left">

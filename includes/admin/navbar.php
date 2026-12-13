@@ -17,7 +17,7 @@ $roleLabel = $organizer['role'];
                 aria-controls="sidebar" aria-expanded="false">
             <span></span><span></span><span></span>
         </button>
-        <a href="<?= $organizer['role']=='ADMIN'?"?page=admin":"?page=home"?>" class="navbar-back" aria-label="Kembali"><?= icon('arrow-left') ?></a>
+        <!-- <a href="" class="navbar-back" aria-label="Kembali"><?= icon('arrow-left') ?></a> -->
         <span class="logo-box">EI</span>
         <div class="brand">
             <strong class="brand-name">EventIn</strong>

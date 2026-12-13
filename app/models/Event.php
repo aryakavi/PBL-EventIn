@@ -27,6 +27,22 @@ class Event
         return $this->pdo->query($sql)->fetchAll();
     }
 
+    public function getActiveEvent(): array
+    {
+        $sql = "SELECT
+                    id_event,
+                    nama_event,
+                    tanggal_mulai,
+                    lokasi,
+                    harga,
+                    poster,
+                    nama_kategori
+                FROM v_event_aktif 
+                ORDER BY tanggal_mulai ASC";
+
+        return $this->pdo->query($sql)->fetchAll();
+    }
+
     public function countEvent(): int
     {
         $sql = "SELECT COALESCE(COUNT(*),0) FROM events";
@@ -368,7 +384,7 @@ class Event
                 'message' => 'Tanggal dan jam mulai harus lebih awal dari tanggal dan jam selesai.'
             ];
         }
-        
+
         if (empty(trim($nama_event)) || empty(trim($deskripsi)) || empty(trim($lokasi))) {
             return [
                 'success' => false,

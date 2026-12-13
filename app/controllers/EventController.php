@@ -21,7 +21,7 @@ class EventController
 
     public function index(): array
     {
-        return $this->eventModel->getAll();
+        return $this->eventModel->getActiveEvent();
     }
 
     public function getCategory(): array
