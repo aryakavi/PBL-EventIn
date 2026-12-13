@@ -18,7 +18,7 @@ class AdminController
             exit;
         }
         $daftarAdmin = [];
-        $dataAdmin = $this->adminModel->getAllAdmin();
+        $dataAdmin = $this->adminModel->getAdminUkm($_SESSION['user']['id_ukm']);
         foreach ($dataAdmin as $d) {
             $daftarAdmin[] = [
                 'id_admin_ukm' => $d['id_admin_ukm'],

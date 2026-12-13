@@ -59,7 +59,7 @@ class AdminUkm
         }
     }
 
-    public function getAllAdmin()
+    public function getAdminUkm(int $id_ukm)
     {
         $sql = "SELECT u.nama, u.nim, u.email,
         ak.status, ak.id_admin_ukm, uk.singkatan FROM admin_ukm ak 
@@ -67,9 +67,10 @@ class AdminUkm
         INNER JOIN ukm uk on uk.id_ukm = ak.id_ukm
         LEFT JOIN ketum k ON k.id_admin_ukm=ak.id_admin_ukm
         WHERE k.id_ketum is null
+        AND ak.id_ukm=:id_ukm
         ORDER BY u.id_pengguna";
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute();
+        $stmt->execute(['id_ukm'=>$id_ukm]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 

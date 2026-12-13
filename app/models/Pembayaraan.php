@@ -6,33 +6,23 @@ class Pembayaraan
     {
         $this->pdo = $pdo;
     }
+    
     public function tambahPembayaran(int $id_tiket, string $bukti_pembayaran): bool
     {
-        $query = "INSERT INTO pembayaran (
-                id_tiket,
-                bukti_pembayaran, 
-                kode_pembayaran
-              ) VALUES (
-                :id_tiket,
-                :bukti_pembayaran,
-                :kode_pembayaran
-              )";
-        $stmt = $this->pdo->prepare($query);
-        do {
-            $kode = 'Tx-' . random_int(10000000, 99999999);
+        $query = "UPDATE pembayaran
+              SET bukti_pembayaran = :bukti_pembayaran,
+                  kode_pembayaran = :kode_pembayaran
+              WHERE id_tiket = :id_tiket";
 
-            try {
-                return $stmt->execute([
-                    ':id_tiket' => $id_tiket,
-                    ':bukti_pembayaran' => $bukti_pembayaran,
-                    ':kode_pembayaran' => $kode
-                ]);
-            } catch (PDOException $e) {
-                if ($e->getCode() !== '23505') {
-                    throw $e;
-                }
-            }
-        } while (true);
+        $stmt = $this->pdo->prepare($query);
+
+        $kode = 'Tx-' . random_int(10000000, 99999999);
+
+        return $stmt->execute([
+            ':id_tiket' => $id_tiket,
+            ':bukti_pembayaran' => $bukti_pembayaran,
+            ':kode_pembayaran' => $kode
+        ]);
     }
 
     public function getPembayaranPerUkm(int $id_ukm)
