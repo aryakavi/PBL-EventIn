@@ -27,30 +27,22 @@ class Tiket
         do {
             $kode_qr = strtoupper(bin2hex(random_bytes(4)));
 
-            $sql = "SELECT COALESCE(COUNT(*),0) FROM tiket WHERE kode_qr = :kode_qr";
+            $sql = "SELECT COUNT(*) FROM tiket WHERE kode_qr = :kode_qr";
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute(['kode_qr' => $kode_qr]);
 
             $exists = $stmt->fetchColumn() > 0;
         } while ($exists);
 
-        $sql = "INSERT INTO tiket (
-            id_event,
-            id_pengguna,
-            kode_qr,
-            status_bayar,
-            tanggal_daftar
-        ) VALUES (
-            :id_event,
-            :id_pengguna,
-            :kode_qr,
-            :status_bayar,
-            CURRENT_TIMESTAMP
-        )
-        RETURNING id_tiket";
+        $sql = "CALL proses_pendaftaran(
+    :id_event,
+    :id_pengguna,
+    :kode_qr,
+    :status_bayar,
+    NULL
+)";
 
         $stmt = $this->pdo->prepare($sql);
-
         $stmt->execute([
             'id_event' => $id_event,
             'id_pengguna' => $id_pengguna,
@@ -58,8 +50,12 @@ class Tiket
             'status_bayar' => $status
         ]);
 
+        $id_tiket = $id_tiket = $this->pdo
+            ->query("SELECT currval(pg_get_serial_sequence('tiket', 'id_tiket'))")
+            ->fetchColumn();
+
         return [
-            "id_tiket" => (int) $stmt->fetchColumn(),
+            "id_tiket" => (int) $id_tiket,
             "kode_qr" => $kode_qr
         ];
     }
