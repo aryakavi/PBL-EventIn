@@ -7,7 +7,9 @@ $navAnchors = [
     'partners' => '#mitra',
 ];
 
-require __DIR__ . '/../../includes/data.php';
+// index.php sudah memuat data.php; pakai require_once agar helper e() tidak
+// dideklarasikan dua kali (fatal: cannot redeclare e()).
+require_once __DIR__ . '/../../includes/data.php';
 
 ?>
 <!DOCTYPE html>

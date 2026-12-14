@@ -7,76 +7,87 @@ $storageModel = new Storage();
  * Semua konten dipisah di sini supaya index.php tetap bersih.
  */
 
+// Jaring pengaman: kalau file ini tanpa sengaja dimuat dua kali (mis. satu lewat
+// path relatif, satu lewat __DIR__), hentikan include kedua supaya tidak fatal
+// "Cannot redeclare e()". Data & helper sudah tersedia dari include pertama.
+if (function_exists('e')) {
+    return;
+}
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-/** Escape output HTML. */
-function e(string|null $text): string
-{
-    return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
-}
-
-function format_angka(int|float|string $angka): string
-{
-    return number_format((float) $angka, 0, ',', '.');
-}
-
-
-function format_tanggal_jam($tanggal): string
-{
-    $format = new IntlDateFormatter(
-        'id_ID',
-        IntlDateFormatter::NONE,
-        IntlDateFormatter::NONE,
-        'Asia/Jakarta',
-        IntlDateFormatter::GREGORIAN,
-        "EEEE, d MMMM yyyy (HH.mm)"
-    );
-
-    return $format->format(strtotime($tanggal));
-}
-
-function format_tanggal($tanggal): string
-{
-    $format = new IntlDateFormatter(
-        'id_ID',
-        IntlDateFormatter::NONE,
-        IntlDateFormatter::NONE,
-        'Asia/Jakarta',
-        IntlDateFormatter::GREGORIAN,
-        "EEEE, d MMMM yyyy"
-    );
-
-    return $format->format(strtotime($tanggal));
-}
-
-function format_jam($tanggal): string
-{
-    $format = new IntlDateFormatter(
-        'id_ID',
-        IntlDateFormatter::NONE,
-        IntlDateFormatter::SHORT,
-        'Asia/Jakarta'
-    );
-
-    return $format->format(strtotime($tanggal));
-}
-
-
 /**
- * Cari file gambar event di assets/img (event-1.jpg / .jpeg / .png / .webp).
- * Mengembalikan path relatif, atau null kalau belum ada filenya.
+ * Helper dipakai banyak view. Dibungkus function_exists() supaya file ini aman
+ * walau tanpa sengaja dimuat dua kali (fatal: cannot redeclare e()).
  */
-function event_image(int $n): ?string
-{
-    foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
-        $rel = "assets/img/event-{$n}.{$ext}";
-        if (is_file(__DIR__ . '/../' . $rel)) {
-            return $rel;
-        }
+if (!function_exists('e')) {
+    /** Escape output HTML. */
+    function e(string|null $text): string
+    {
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
     }
-    return null;
+
+    function format_angka(int|float|string $angka): string
+    {
+        return number_format((float) $angka, 0, ',', '.');
+    }
+
+    function format_tanggal_jam($tanggal): string
+    {
+        $format = new IntlDateFormatter(
+            'id_ID',
+            IntlDateFormatter::NONE,
+            IntlDateFormatter::NONE,
+            'Asia/Jakarta',
+            IntlDateFormatter::GREGORIAN,
+            "EEEE, d MMMM yyyy (HH.mm)"
+        );
+
+        return $format->format(strtotime($tanggal));
+    }
+
+    function format_tanggal($tanggal): string
+    {
+        $format = new IntlDateFormatter(
+            'id_ID',
+            IntlDateFormatter::NONE,
+            IntlDateFormatter::NONE,
+            'Asia/Jakarta',
+            IntlDateFormatter::GREGORIAN,
+            "EEEE, d MMMM yyyy"
+        );
+
+        return $format->format(strtotime($tanggal));
+    }
+
+    function format_jam($tanggal): string
+    {
+        $format = new IntlDateFormatter(
+            'id_ID',
+            IntlDateFormatter::NONE,
+            IntlDateFormatter::SHORT,
+            'Asia/Jakarta'
+        );
+
+        return $format->format(strtotime($tanggal));
+    }
+
+    /**
+     * Cari file gambar event di assets/img (event-1.jpg / .jpeg / .png / .webp).
+     * Mengembalikan path relatif, atau null kalau belum ada filenya.
+     */
+    function event_image(int $n): ?string
+    {
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+            $rel = "assets/img/event-{$n}.{$ext}";
+            if (is_file(__DIR__ . '/../' . $rel)) {
+                return $rel;
+            }
+        }
+        return null;
+    }
 }
 
 $routes = [
