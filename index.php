@@ -425,9 +425,13 @@ if ($page == 'admin/konfirmasi_pembayaran' && $_SERVER['REQUEST_METHOD'] == 'POS
 }
 
 if ($page === 'admin/pembayaran') {
+    if (($_SESSION['user']['role'] ?? '') !== 'admin' || empty($_SESSION['user']['id_ukm'])) {
+        header('Location: ?page=login');
+        exit;
+    }
     require_once __DIR__ . '/app/controllers/PembayaranController.php';
     $pembayaranController = new PembayaranController($pdo);
-    $pembayaranController->fetchPembayaranAdmin((int)$_SESSION['user']['id_ukm']);
+    $pembayaranController->fetchPembayaranAdmin((int) $_SESSION['user']['id_ukm']);
     exit;
 }
 
@@ -507,22 +511,36 @@ if ($page === 'admin/absensi') {
 }
 
 if ($page === 'admin/laporan') {
+    if (($_SESSION['user']['role'] ?? '') !== 'admin' || empty($_SESSION['user']['id_ukm'])) {
+        header('Location: ?page=login');
+        exit;
+    }
     require_once __DIR__ . '/app/controllers/LaporanController.php';
     $laporanController = new LaporanController($pdo);
-    $laporanController->fetchHalamanLaporan($_SESSION['user']['id_ukm']);
+    $laporanController->fetchHalamanLaporan((int) $_SESSION['user']['id_ukm']);
     exit;
 }
 
 if ($page === 'ketum/kelola-admin') {
+    if (!isset($_SESSION['user'])) {
+        header('Location: ?page=login');
+        exit;
+    }
     require_once __DIR__ . '/app/controllers/AdminController.php';
     $adminController = new AdminController($pdo);
     $adminController->fetchHalamanAdmin();
+    exit;
 }
 
 if ($page === 'status_admin' && $_SERVER['REQUEST_METHOD'] == 'POST') {
+    if (!isset($_SESSION['user'])) {
+        header('Location: ?page=login');
+        exit;
+    }
     require_once __DIR__ . '/app/controllers/AdminController.php';
     $adminController = new AdminController($pdo);
     $adminController->ubahStatusAdmin($_POST['id_admin_ukm'], filter_var($_POST['status'], FILTER_VALIDATE_BOOLEAN));
+    exit;
 }
 
 if ($page === 'profile') {
