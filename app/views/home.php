@@ -25,7 +25,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= e((string) @filemtime(__DIR__ . '/../../assets/css/style.css')) ?>">
 </head>
 
 <body id="hero">
@@ -205,7 +205,6 @@
                     </div>
                 <?php endforeach; ?>
             </div>
-            </div>
         </section>
 
         <!-- FAQ / Pusat Bantuan -->
@@ -228,6 +227,13 @@
             </div>
         </section>
 
+        <!-- CTA akhir -->
+        <section class="final-cta">
+            <h2>Siap Meningkatkan Pengalaman Akademik Anda?</h2>
+            <p>Daftarkan diri secara gratis hari ini dan mulailah mengeksplorasi ribuan peluang berharga di sekitarmu.</p>
+            <a class="btn btn-primary" href="<?= e($routes['register']) ?>">Buat Akun Sekarang</a>
+        </section>
+
         <!-- Syarat & Ketentuan -->
         <section class="section legal-section" id="syarat-ketentuan">
             <div class="section-header">
@@ -238,6 +244,7 @@
             <div class="legal-copy">
                 <p>Dengan menggunakan EventIn, Anda menyetujui untuk memberikan data yang benar saat mendaftar akun dan memesan tiket. Tiket bersifat pribadi dan tidak dapat dipindahtangankan tanpa persetujuan penyelenggara.</p>
                 <p>Penyelenggara bertanggung jawab atas kebenaran informasi event, kuota, harga, dan pelaksanaan kegiatan. EventIn menyediakan platform registrasi, pembayaran, presensi, dan penerbitan e-sertifikat, namun tidak menjadi pihak dalam sengketa antara peserta dan penyelenggara.</p>
+                <p>EventIn berhak menonaktifkan akun yang terbukti menyalahgunakan platform, termasuk pemalsuan bukti pembayaran, pendaftaran ganda, atau penyalahgunaan e-tiket.</p>
             </div>
         </section>
 
@@ -250,15 +257,9 @@
             </div>
             <div class="legal-copy">
                 <p>EventIn mengumpulkan data nama, email, nomor telepon, nomor induk mahasiswa, dan riwayat pendaftaran event. Data tersebut dipakai untuk keperluan registrasi, verifikasi pembayaran, presensi, penerbitan sertifikat, dan pelaporan kegiatan penyelenggara.</p>
-                <p>Kami tidak menjual data pengguna kepada pihak ketiga. Data hanya dibagikan kepada penyelenggara event terkait dan penyedia layanan pembayaran sejauh diperlukan untuk menjalankan layanan. Anda dapat meminta pembaruan atau penghapusan data melalui menu Profil atau Pusat Bantuan.</p>
+                <p>Kami tidak menjual data pengguna kepada pihak ketiga. Data hanya dibagikan kepada penyelenggara event terkait dan penyedia layanan pembayaran sejauh diperlukan untuk menjalankan layanan.</p>
+                <p>Anda dapat meminta pembaruan atau penghapusan data melalui menu Profil atau Pusat Bantuan. Permintaan penghapusan akan diproses setelah kewajiban administrasi event yang masih berjalan selesai.</p>
             </div>
-        </section>
-
-        <!-- CTA akhir -->
-        <section class="final-cta">
-            <h2>Siap Meningkatkan Pengalaman Akademik Anda?</h2>
-            <p>Daftarkan diri secara gratis hari ini dan mulailah mengeksplorasi ribuan peluang berharga di sekitarmu.</p>
-            <a class="btn btn-primary" href="<?= e($routes['register']) ?>">Buat Akun Sekarang</a>
         </section>
 
     </main>

@@ -2764,9 +2764,12 @@ button {
     background: var(--gray-100);
     border: 1px solid var(--border);
     font-family: var(--mono);
-    font-size: 11px;
-    color: var(--slate-400);
-    object-fit: contain;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--slate-500);
+    /* Foto/logo memenuhi kotak persegi, bukan menyisakan ruang kosong. */
+    object-fit: cover;
+    object-position: center;
     overflow: hidden;
 }
 
@@ -2845,10 +2848,30 @@ button {
 }
 
 /* ---------- Syarat & Kebijakan Privasi ---------- */
+/* Diletakkan di bawah CTA akhir, jadi jaraknya dibuat lebih rapat. */
+.section.legal-section {
+    gap: 20px;
+    padding: 48px var(--gutter);
+}
+
+.section.faq,
+.section.legal-section {
+    scroll-margin-top: 88px;
+}
+
+.section.legal-section + .legal-section {
+    padding-top: 0;
+}
+
+.section.legal-section:last-of-type {
+    padding-bottom: 64px;
+}
+
 .legal-copy {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    width: 100%;
     max-width: 900px;
     padding: 20px 24px;
     border-radius: 12px;
