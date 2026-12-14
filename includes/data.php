@@ -170,6 +170,30 @@ $faqs = [
     ],
 ];
 
+// Konten halaman legal; dipakai bersama oleh landing dan beranda rework.
+$legalSections = [
+    [
+        'id'       => 'syarat-ketentuan',
+        'judul'    => 'Syarat & Ketentuan',
+        'sub'      => 'Ketentuan penggunaan platform EventIn bagi peserta dan penyelenggara',
+        'paragraf' => [
+            'Dengan menggunakan EventIn, Anda menyetujui untuk memberikan data yang benar saat mendaftar akun dan memesan tiket. Tiket bersifat pribadi dan tidak dapat dipindahtangankan tanpa persetujuan penyelenggara.',
+            'Penyelenggara bertanggung jawab atas kebenaran informasi event, kuota, harga, dan pelaksanaan kegiatan. EventIn menyediakan platform registrasi, pembayaran, presensi, dan penerbitan e-sertifikat, namun tidak menjadi pihak dalam sengketa antara peserta dan penyelenggara.',
+            'EventIn berhak menonaktifkan akun yang terbukti menyalahgunakan platform, termasuk pemalsuan bukti pembayaran, pendaftaran ganda, atau penyalahgunaan e-tiket.',
+        ],
+    ],
+    [
+        'id'       => 'kebijakan-privasi',
+        'judul'    => 'Kebijakan Privasi',
+        'sub'      => 'Bagaimana EventIn mengelola dan melindungi data pengguna',
+        'paragraf' => [
+            'EventIn mengumpulkan data nama, email, nomor telepon, nomor induk mahasiswa, dan riwayat pendaftaran event. Data tersebut dipakai untuk keperluan registrasi, verifikasi pembayaran, presensi, penerbitan sertifikat, dan pelaporan kegiatan penyelenggara.',
+            'Kami tidak menjual data pengguna kepada pihak ketiga. Data hanya dibagikan kepada penyelenggara event terkait dan penyedia layanan pembayaran sejauh diperlukan untuk menjalankan layanan.',
+            'Anda dapat meminta pembaruan atau penghapusan data melalui menu Profil atau Pusat Bantuan. Permintaan penghapusan akan diproses setelah kewajiban administrasi event yang masih berjalan selesai.',
+        ],
+    ],
+];
+
 $footerNav = [
     'Beranda'      => 'home',
     'Jelajah Event' => 'explore',

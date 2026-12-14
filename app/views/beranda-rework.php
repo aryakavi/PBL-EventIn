@@ -7,6 +7,7 @@ $navAnchors = [
     'partners' => '#mitra',
 ];
 
+require __DIR__ . '/../../includes/data.php';
 
 ?>
 <!DOCTYPE html>
@@ -126,6 +127,14 @@ require __DIR__ . '/../../includes/head.php';
         </form>
 
         <!-- Pill Kategori -->
+        <div class="category-pills" role="tablist">
+            <?php foreach ($categories as $cat): ?>
+                <?php $namaKategori = $cat['nama_kategori']; ?>
+                <button type="button"
+                    class="cat-pill<?= $namaKategori === 'Semua' ? ' is-active' : '' ?>"
+                    data-filter-cat="<?= e($namaKategori) ?>"><?= e($namaKategori) ?></button>
+            <?php endforeach; ?>
+        </div>
 
         <!-- Daftar Event -->
         <div class="event-cards-grid" id="event-grid">
@@ -288,7 +297,7 @@ require __DIR__ . '/../../includes/head.php';
     </div>
 
     <!-- Pertanyaan Sering Diajukan (FAQ) -->
-    <div class="landing-container faq-wrap">
+    <div class="landing-container faq-wrap" id="faq">
         <div class="landing-section-head">
             <h2>Pertanyaan Sering Diajukan</h2>
             <p>Temukan jawaban cepat atas pertanyaan mendasar seputar platform</p>
@@ -314,9 +323,27 @@ require __DIR__ . '/../../includes/head.php';
         <div class="landing-container">
             <h2>Siap Mengadakan Event Kampus Terbaik Anda?</h2>
             <p>Bergabunglah dengan ratusan pengurus organisasi mahasiswa yang telah menyederhanakan registrasi, presensi, dan sertifikasi bersama EventIn.</p>
+            <a href="index.php?page=register-admin" class="btn btn-white">Daftar Sebagai Penyelenggara</a>
         </div>
     </div>
 </section>
+
+<!-- ================= SECTION 4: SYARAT & KEBIJAKAN ================= -->
+<?php foreach ($legalSections as $legal): ?>
+    <section class="scroll-section legal-wrap" id="<?= e($legal['id']) ?>">
+        <div class="landing-container">
+            <div class="landing-section-head">
+                <h2><?= e($legal['judul']) ?></h2>
+                <p><?= e($legal['sub']) ?></p>
+            </div>
+            <div class="legal-copy">
+                <?php foreach ($legal['paragraf'] as $paragraf): ?>
+                    <p><?= e($paragraf) ?></p>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+<?php endforeach; ?>
 
 <?php include __DIR__ . '/../../includes/footer.php'; ?>
 

@@ -13,6 +13,7 @@
  * @var array $features
  * @var array $orgs
  * @var array $faqs
+ * @var array $legalSections
  */
 ?>
 <!DOCTYPE html>
@@ -235,33 +236,21 @@
             <a class="btn btn-primary" href="<?= e($routes['register']) ?>">Buat Akun Sekarang</a>
         </section>
 
-        <!-- Syarat & Ketentuan -->
-        <section class="section legal-section" id="syarat-ketentuan">
-            <div class="section-header">
-                <h2>Syarat &amp; Ketentuan</h2>
-                <p>Ketentuan penggunaan platform EventIn bagi peserta dan penyelenggara</p>
-                <hr>
-            </div>
-            <div class="legal-copy">
-                <p>Dengan menggunakan EventIn, Anda menyetujui untuk memberikan data yang benar saat mendaftar akun dan memesan tiket. Tiket bersifat pribadi dan tidak dapat dipindahtangankan tanpa persetujuan penyelenggara.</p>
-                <p>Penyelenggara bertanggung jawab atas kebenaran informasi event, kuota, harga, dan pelaksanaan kegiatan. EventIn menyediakan platform registrasi, pembayaran, presensi, dan penerbitan e-sertifikat, namun tidak menjadi pihak dalam sengketa antara peserta dan penyelenggara.</p>
-                <p>EventIn berhak menonaktifkan akun yang terbukti menyalahgunakan platform, termasuk pemalsuan bukti pembayaran, pendaftaran ganda, atau penyalahgunaan e-tiket.</p>
-            </div>
-        </section>
-
-        <!-- Kebijakan Privasi -->
-        <section class="section legal-section" id="kebijakan-privasi">
-            <div class="section-header">
-                <h2>Kebijakan Privasi</h2>
-                <p>Bagaimana EventIn mengelola dan melindungi data pengguna</p>
-                <hr>
-            </div>
-            <div class="legal-copy">
-                <p>EventIn mengumpulkan data nama, email, nomor telepon, nomor induk mahasiswa, dan riwayat pendaftaran event. Data tersebut dipakai untuk keperluan registrasi, verifikasi pembayaran, presensi, penerbitan sertifikat, dan pelaporan kegiatan penyelenggara.</p>
-                <p>Kami tidak menjual data pengguna kepada pihak ketiga. Data hanya dibagikan kepada penyelenggara event terkait dan penyedia layanan pembayaran sejauh diperlukan untuk menjalankan layanan.</p>
-                <p>Anda dapat meminta pembaruan atau penghapusan data melalui menu Profil atau Pusat Bantuan. Permintaan penghapusan akan diproses setelah kewajiban administrasi event yang masih berjalan selesai.</p>
-            </div>
-        </section>
+        <!-- Syarat & Ketentuan + Kebijakan Privasi -->
+        <?php foreach ($legalSections as $legal): ?>
+            <section class="section legal-section" id="<?= e($legal['id']) ?>">
+                <div class="section-header">
+                    <h2><?= e($legal['judul']) ?></h2>
+                    <p><?= e($legal['sub']) ?></p>
+                    <hr>
+                </div>
+                <div class="legal-copy">
+                    <?php foreach ($legal['paragraf'] as $paragraf): ?>
+                        <p><?= e($paragraf) ?></p>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+        <?php endforeach; ?>
 
     </main>
 

@@ -3097,6 +3097,31 @@ body#hero .section-header h2::before {
     background: linear-gradient(180deg, var(--accent), #f97316);
 }
 
+/* Beranda rework memakai .landing-section-head */
+.landing-section-head h2 {
+    position: relative;
+    padding-left: 14px;
+}
+
+.landing-section-head h2::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 4px;
+    height: 1.05em;
+    border-radius: 999px;
+    transform: translateY(-50%);
+    background: linear-gradient(180deg, var(--accent), #f97316);
+}
+
+.landing-hero {
+    background-color: var(--navy);
+    background-image:
+        radial-gradient(720px 380px at 8% -10%, rgba(239, 59, 92, .38), transparent 62%),
+        radial-gradient(620px 340px at 92% 10%, rgba(124, 58, 237, .32), transparent 62%);
+}
+
 /* Kartu event */
 .event-cover {
     transition: filter .25s ease;
@@ -3747,6 +3772,7 @@ html.smooth-scroll {
     font-size: 9px;
     font-weight: 800;
     color: var(--white);
+    background: var(--navy);
     margin-bottom: 8px;
 }
 
@@ -4279,6 +4305,29 @@ html.smooth-scroll {
     max-width: 560px;
     margin: 0 auto;
     line-height: 1.6;
+}
+
+.cta-orange-banner .btn {
+    margin-top: 20px;
+}
+
+/* Section legal beranda rework */
+.legal-wrap {
+    padding-top: 56px;
+    padding-bottom: 8px;
+    scroll-margin-top: 88px;
+}
+
+.legal-wrap + .legal-wrap {
+    padding-top: 40px;
+}
+
+.legal-wrap:last-of-type {
+    padding-bottom: 64px;
+}
+
+.legal-wrap .legal-copy {
+    margin-top: 20px;
 }
 
 /* ==========================================================
