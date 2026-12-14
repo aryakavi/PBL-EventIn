@@ -75,11 +75,17 @@ class DashboardController
             exit;
         };
 
+        $idUkm = (int) $_SESSION['user']['id_ukm'];
+        $eventBulanIni = $this->ukmModel->countEventUkmBulanIni($idUkm);
+        $pendaftarBulanIni = $this->ukmModel->countPendaftarUkmBulanIni($idUkm);
+        $transaksiLunas = $this->ukmModel->countTransaksiLunasUkm($idUkm);
+        $eventBerlangsung = $this->ukmModel->countEventUkmBerlangsung($idUkm);
+
         $kpi = [
-            ['label' => 'Total Event',       'nilai' =>  $this->ukmModel->countUkmEvent($_SESSION['user']['id_ukm']),           'tren' => '+4 event baru bulan ini',     'arah' => 'up'],
-            ['label' => 'Total Peserta',     'nilai' =>  $this->ukmModel->countPendaftarUkm($_SESSION['user']['id_ukm']),        'tren' => '+12% pendaftar baru',         'arah' => 'up'],
-            ['label' => 'Pendapatan', 'nilai' =>  'Rp'.format_angka($this->ukmModel->countPendapatanUkm($_SESSION['user']['id_ukm'])), 'tren' => '+8.4% vs target',             'arah' => 'up'],
-            ['label' => 'Event Aktif',       'nilai' => $this->ukmModel->countEventUkmAktif($_SESSION['user']['id_ukm']),            'tren' => '3 memerlukan absensi hari ini', 'arah' => 'down'],
+            ['label' => 'Total Event',   'nilai' => $this->ukmModel->countUkmEvent($idUkm),                 'tren' => $eventBulanIni . ' event bulan ini',             'arah' => $eventBulanIni > 0 ? 'up' : 'down'],
+            ['label' => 'Total Peserta', 'nilai' => $this->ukmModel->countPendaftarUkm($idUkm),            'tren' => $pendaftarBulanIni . ' pendaftar baru bulan ini', 'arah' => $pendaftarBulanIni > 0 ? 'up' : 'down'],
+            ['label' => 'Pendapatan',    'nilai' => 'Rp' . format_angka($this->ukmModel->countPendapatanUkm($idUkm)), 'tren' => $transaksiLunas . ' transaksi lunas', 'arah' => $transaksiLunas > 0 ? 'up' : 'down'],
+            ['label' => 'Event Aktif',   'nilai' => $this->ukmModel->countEventUkmAktif($idUkm),           'tren' => $eventBerlangsung . ' event sedang berlangsung',  'arah' => $eventBerlangsung > 0 ? 'up' : 'down'],
         ];
 
         $aktivitas = [];

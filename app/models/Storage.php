@@ -104,6 +104,11 @@ class Storage
      */
     public function getImage(string $path, ?int $lebar = null)
     {
+        // Poster dari sumber eksternal (mis. stok foto) sudah berupa URL utuh.
+        if (preg_match('#^https?://#i', $path)) {
+            return $path;
+        }
+
         if ($lebar !== null && $lebar > 0) {
             return $this->supabaseUrl . '/storage/v1/render/image/public/'
                 . $this->bucket . '/' . $path

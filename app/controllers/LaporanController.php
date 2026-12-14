@@ -51,13 +51,17 @@ class LaporanController
                 'tanggal' => date('Y-m-d', strtotime($t['tanggal_mulai']))
             ];
         }
-        $pendaftar = $this->ukmModel->countPendaftarUkm($id_ukm);
-        $hadir = $this->ukmModel->countAbsensiUkm($id_ukm);
+        $pendaftar = (int) $this->ukmModel->countPendaftarUkm($id_ukm);
+        $hadir = (int) $this->ukmModel->countAbsensiUkm($id_ukm);
+        $jumlahEvent = (int) $this->ukmModel->countUkmEvent($id_ukm);
+        $transaksiLunas = $this->ukmModel->countTransaksiLunasUkm($id_ukm);
+        $persenHadir = $pendaftar > 0 ? round(($hadir / $pendaftar) * 100) : 0;
+
         $kpiLaporan = [
-            ['label' => 'Total Pendaftar',   'nilai' => $pendaftar,         'tren' => 'Seluruh event semester ini',    'arah' => 'up'],
-            ['label' => 'Total Hadir',       'nilai' => $hadir,         'tren' => '89% konversi kehadiran',        'arah' => 'up'],
-            ['label' => 'Total Pendapatan',  'nilai' => 'Rp.' . format_angka($this->ukmModel->countPendapatanUkm($id_ukm)), 'tren' => 'Lunas terverifikasi bank',      'arah' => 'up'],
-            ['label' => 'Tingkat Kehadiran', 'nilai' => $pendaftar==0?0:rtrim(rtrim(number_format(($hadir / $pendaftar) * 100, 1, ',', '.'), '0'), ',') . '%',         'tren' => '+2.4% peningkatan semester lalu', 'arah' => 'up'],
+            ['label' => 'Total Pendaftar',   'nilai' => $pendaftar, 'tren' => 'Dari ' . $jumlahEvent . ' event terselenggara', 'arah' => $pendaftar > 0 ? 'up' : 'down'],
+            ['label' => 'Total Hadir',       'nilai' => $hadir,     'tren' => $persenHadir . '% konversi kehadiran',          'arah' => $hadir > 0 ? 'up' : 'down'],
+            ['label' => 'Total Pendapatan',  'nilai' => 'Rp.' . format_angka($this->ukmModel->countPendapatanUkm($id_ukm)), 'tren' => $transaksiLunas . ' transaksi lunas', 'arah' => $transaksiLunas > 0 ? 'up' : 'down'],
+            ['label' => 'Tingkat Kehadiran', 'nilai' => $persenHadir . '%', 'tren' => $hadir . ' dari ' . $pendaftar . ' pendaftar hadir', 'arah' => $persenHadir > 0 ? 'up' : 'down'],
         ];
         $eventLaporan = $this->eventModel->getEventByIdUkm($id_ukm);
         $tanggal = $_GET['tanggal'] ?? $_POST['tanggal'] ?? '';

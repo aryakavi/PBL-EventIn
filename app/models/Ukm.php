@@ -92,6 +92,58 @@ class Ukm
         return $stmt->fetchColumn();
     }
 
+    public function countEventUkmBulanIni(int $id_ukm): int
+    {
+        $sql = "SELECT COALESCE(COUNT(*),0)
+        FROM events e
+        INNER JOIN admin_ukm ak ON e.id_pembuat = ak.id_admin_ukm
+        WHERE ak.id_ukm = :id_ukm
+        AND date_trunc('month', e.tanggal_mulai) = date_trunc('month', now())";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id_ukm' => $id_ukm]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function countPendaftarUkmBulanIni(int $id_ukm): int
+    {
+        $sql = "SELECT COALESCE(COUNT(*),0)
+        FROM tiket t
+        INNER JOIN events e ON t.id_event = e.id_event
+        INNER JOIN admin_ukm ak ON e.id_pembuat = ak.id_admin_ukm
+        WHERE ak.id_ukm = :id_ukm
+        AND t.status_bayar = 'Lunas'
+        AND date_trunc('month', t.tanggal_daftar) = date_trunc('month', now())";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id_ukm' => $id_ukm]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function countTransaksiLunasUkm(int $id_ukm): int
+    {
+        $sql = "SELECT COALESCE(COUNT(*),0)
+        FROM tiket t
+        INNER JOIN events e ON t.id_event = e.id_event
+        INNER JOIN admin_ukm ak ON e.id_pembuat = ak.id_admin_ukm
+        WHERE ak.id_ukm = :id_ukm
+        AND t.status_bayar = 'Lunas'";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id_ukm' => $id_ukm]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function countEventUkmBerlangsung(int $id_ukm): int
+    {
+        $sql = "SELECT COALESCE(COUNT(*),0)
+        FROM events e
+        INNER JOIN admin_ukm ak ON e.id_pembuat = ak.id_admin_ukm
+        WHERE ak.id_ukm = :id_ukm
+        AND now() BETWEEN e.tanggal_mulai
+        AND COALESCE(e.tanggal_selesai, e.tanggal_mulai)";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id_ukm' => $id_ukm]);
+        return (int) $stmt->fetchColumn();
+    }
+
     public function countAbsensiUkm(int $id_ukm)
     {
         $sql = "SELECT COALESCE(count(k.id_kehadiran),0)

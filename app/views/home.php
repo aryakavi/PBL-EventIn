@@ -187,10 +187,17 @@
             </div>
             <div class="org-grid">
                 <?php foreach ($orgs as $org): ?>
+                    <?php $orgLogo = !empty($org['logo']) ? $storageModel->getImage($org['logo'], 96) : null; ?>
                     <div class="org-card">
-                        <img class="org-logo"
-                            src="<?= e($storageModel->getImage($org['logo'], 96)) ?>"
-                            alt="Logo <?= e($org['nama_ukm']) ?>">
+                        <?php if ($orgLogo): ?>
+                            <img class="org-logo"
+                                src="<?= e($orgLogo) ?>"
+                                alt="Logo <?= e($org['nama_ukm']) ?>">
+                        <?php else: ?>
+                            <span class="org-logo" aria-hidden="true">
+                                <?= e(mb_strtoupper(mb_substr($org['singkatan'] ?: $org['nama_ukm'], 0, 2))) ?>
+                            </span>
+                        <?php endif; ?>
                         <div>
                             <strong><?= e($org['nama_ukm']) ?></strong>
                             <span><?= e($org['jumlah_event']) ?> Event Terdaftar</span>
@@ -201,8 +208,8 @@
             </div>
         </section>
 
-        <!-- FAQ -->
-        <section class="section faq">
+        <!-- FAQ / Pusat Bantuan -->
+        <section class="section faq" id="faq">
             <div class="section-header">
                 <h2>Pertanyaan Sering Diajukan</h2>
                 <p>Temukan jawaban cepat atas pertanyaan mendasar seputar platform</p>
@@ -218,6 +225,32 @@
                         <p><?= e($a) ?></p>
                     </details>
                 <?php endforeach; ?>
+            </div>
+        </section>
+
+        <!-- Syarat & Ketentuan -->
+        <section class="section legal-section" id="syarat-ketentuan">
+            <div class="section-header">
+                <h2>Syarat &amp; Ketentuan</h2>
+                <p>Ketentuan penggunaan platform EventIn bagi peserta dan penyelenggara</p>
+                <hr>
+            </div>
+            <div class="legal-copy">
+                <p>Dengan menggunakan EventIn, Anda menyetujui untuk memberikan data yang benar saat mendaftar akun dan memesan tiket. Tiket bersifat pribadi dan tidak dapat dipindahtangankan tanpa persetujuan penyelenggara.</p>
+                <p>Penyelenggara bertanggung jawab atas kebenaran informasi event, kuota, harga, dan pelaksanaan kegiatan. EventIn menyediakan platform registrasi, pembayaran, presensi, dan penerbitan e-sertifikat, namun tidak menjadi pihak dalam sengketa antara peserta dan penyelenggara.</p>
+            </div>
+        </section>
+
+        <!-- Kebijakan Privasi -->
+        <section class="section legal-section" id="kebijakan-privasi">
+            <div class="section-header">
+                <h2>Kebijakan Privasi</h2>
+                <p>Bagaimana EventIn mengelola dan melindungi data pengguna</p>
+                <hr>
+            </div>
+            <div class="legal-copy">
+                <p>EventIn mengumpulkan data nama, email, nomor telepon, nomor induk mahasiswa, dan riwayat pendaftaran event. Data tersebut dipakai untuk keperluan registrasi, verifikasi pembayaran, presensi, penerbitan sertifikat, dan pelaporan kegiatan penyelenggara.</p>
+                <p>Kami tidak menjual data pengguna kepada pihak ketiga. Data hanya dibagikan kepada penyelenggara event terkait dan penyedia layanan pembayaran sejauh diperlukan untuk menjalankan layanan. Anda dapat meminta pembaruan atau penghapusan data melalui menu Profil atau Pusat Bantuan.</p>
             </div>
         </section>
 

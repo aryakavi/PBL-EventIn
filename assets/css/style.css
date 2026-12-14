@@ -2513,11 +2513,14 @@ button {
 .event-cover {
     display: flex;
     align-items: flex-end;
-    height: 200px;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    height: auto;
     padding: 16px;
     background-color: #94a3b8;
     background-size: cover;
     background-position: center;
+    background-repeat: no-repeat;
 }
 
 /* Fallback kalau foto event belum ada di assets/img */
@@ -2838,6 +2841,22 @@ button {
     padding: 0 20px 20px;
     font-size: 13px;
     line-height: 1.6;
+    color: var(--slate-500);
+}
+
+/* ---------- Syarat & Kebijakan Privasi ---------- */
+.legal-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 900px;
+    padding: 20px 24px;
+    border-radius: 12px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 10px rgba(15, 23, 42, .03);
+    font-size: 13px;
+    line-height: 1.7;
     color: var(--slate-500);
 }
 
@@ -3560,7 +3579,9 @@ html.smooth-scroll {
 
 .catalog-thumb {
     position: relative;
-    height: 170px;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    height: auto;
     background: var(--navy);
 }
 
@@ -3568,6 +3589,7 @@ html.smooth-scroll {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
 }
 
 .catalog-body {
@@ -4280,10 +4302,6 @@ html.smooth-scroll {
     .explore-filter-bar .btn {
         flex: 1 1 100%;
         width: 100%;
-    }
-
-    .catalog-thumb {
-        height: 150px;
     }
 
     /* Mitra */

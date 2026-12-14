@@ -5,6 +5,26 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 $login = isset($_SESSION['user']);
 $base = $base ?? '';
+$activeNav = $activeNav ?? '';
+$navAnchors = $navAnchors ?? [];
+
+// Footer memakai tujuan yang sama dengan navigation bar di atas.
+$footerAnchor = static function (string $key) use ($navAnchors, $base, $routes): string {
+    if (isset($navAnchors[$key])) {
+        return $navAnchors[$key];
+    }
+
+    return $base . $routes[$key];
+};
+
+// Link dukungan diarahkan ke bagian bawah landing page.
+$footerSection = static function (string $hash) use ($base, $activeNav): string {
+    if ($activeNav === 'home') {
+        return '#' . $hash;
+    }
+
+    return $base . '?page=home#' . $hash;
+};
 ?>
 <footer class="footer">
     <div class="footer-grid">
@@ -18,8 +38,8 @@ $base = $base ?? '';
 
         <div class="footer-col footer-links">
             <h4>Navigasi</h4>
-            <?php foreach ($footerNav as $label): ?>
-                <a href="#"><?= e($label) ?></a>
+            <?php foreach ($footerNav as $label => $key): ?>
+                <a href="<?= e($footerAnchor($key)) ?>"><?= e($label) ?></a>
             <?php endforeach; ?>
             <?php if ($login): ?>
                 <a href="<?= e($base . $routes['tiket']) ?>">Tiket Saya</a>
@@ -28,8 +48,8 @@ $base = $base ?? '';
 
         <div class="footer-col footer-links">
             <h4>Dukungan</h4>
-            <?php foreach ($footerSupport as $label): ?>
-                <a href="#"><?= e($label) ?></a>
+            <?php foreach ($footerSupport as $label => $anchor): ?>
+                <a href="<?= e($footerSection($anchor)) ?>"><?= e($label) ?></a>
             <?php endforeach; ?>
         </div>
 

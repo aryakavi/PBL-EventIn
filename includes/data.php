@@ -148,15 +148,38 @@ $orgs = [
 
 
 $faqs = [
-    ['Apakah platform ini gratis bagi seluruh mahasiswa?',               'bayar.'],
-    ['Bagaimana cara melakukan verifikasi e-sertifikat yang sah?',       'kepo amat.'],
-    ['Metode pembayaran apa saja yang saat ini didukung?',               'banyak.'],
-    ['Bagaimana jika saya terlambat menghadiri event yang sudah dibeli?', 'hangus deh.'],
-    ['Bagaimana cara mengajukan pengembalian dana (refund)?',            'gabisa wlee .'],
+    [
+        'Apakah platform ini gratis bagi seluruh mahasiswa?',
+        'Pembuatan akun mahasiswa gratis. Anda hanya membayar harga tiket pada event berbayar yang dipilih. Event gratis tetap dapat diikuti tanpa biaya.',
+    ],
+    [
+        'Bagaimana cara melakukan verifikasi e-sertifikat yang sah?',
+        'Setiap e-sertifikat memiliki kode QR dan nomor seri unik. Pindai QR tersebut atau masukkan nomor seri pada halaman verifikasi untuk memastikan sertifikat diterbitkan oleh EventIn dan terhubung dengan data kehadiran Anda.',
+    ],
+    [
+        'Metode pembayaran apa saja yang saat ini didukung?',
+        'EventIn mendukung QRIS, Virtual Account bank nasional (BCA, BNI, BRI, Mandiri), dompet digital, dan transfer bank manual. Bukti transfer manual akan diverifikasi oleh admin penyelenggara.',
+    ],
+    [
+        'Bagaimana jika saya terlambat menghadiri event yang sudah dibeli?',
+        'Tiket Anda tetap berlaku selama sesi presensi belum ditutup oleh panitia. Datanglah secepatnya dan tunjukkan e-tiket atau kode QR kepada petugas di lokasi. Kebijakan keterlambatan akhir tetap mengikuti ketentuan penyelenggara.',
+    ],
+    [
+        'Bagaimana cara mengajukan pengembalian dana (refund)?',
+        'Ajukan refund melalui menu Tiket Saya paling lambat 3 hari sebelum event dimulai. Refund juga diproses penuh apabila event dibatalkan oleh penyelenggara. Dana dikembalikan ke metode pembayaran semula dalam 7-14 hari kerja.',
+    ],
 ];
 
-$footerNav     = ['Beranda', 'Jelajah Event', 'Mitra Kampus'];
-$footerSupport = ['Pusat Bantuan', 'Syarat & Ketentuan', 'Kebijakan Privasi'];
+$footerNav = [
+    'Beranda'      => 'home',
+    'Jelajah Event' => 'explore',
+    'Mitra Kampus' => 'partners',
+];
+$footerSupport = [
+    'Pusat Bantuan'      => 'faq',
+    'Syarat & Ketentuan' => 'syarat-ketentuan',
+    'Kebijakan Privasi'  => 'kebijakan-privasi',
+];
 $socials       = ['Fb', 'Ig', 'X', 'In'];
 
 $ringkasanPesanan = [

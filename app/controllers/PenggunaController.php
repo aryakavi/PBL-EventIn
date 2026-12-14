@@ -77,8 +77,16 @@ class PenggunaController
             'telepon'      => $dataUser['no_hp'] ?? '',
         ];
 
-        $footerNav     = ['Beranda', 'Jelajah Event', 'Mitra Kampus'];
-        $footerSupport = ['Pusat Bantuan', 'Syarat & Ketentuan', 'Kebijakan Privasi'];
+        $footerNav = [
+            'Beranda'       => 'home',
+            'Jelajah Event' => 'explore',
+            'Mitra Kampus'  => 'partners',
+        ];
+        $footerSupport = [
+            'Pusat Bantuan'      => 'faq',
+            'Syarat & Ketentuan' => 'syarat-ketentuan',
+            'Kebijakan Privasi'  => 'kebijakan-privasi',
+        ];
         $socials       = ['Fb', 'Ig', 'X', 'In'];
 
         require_once __DIR__ . '/../views/profil.php';
