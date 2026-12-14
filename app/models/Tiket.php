@@ -22,6 +22,34 @@ class Tiket
         return (int) $stmt->fetchColumn();
     }
 
+    /**
+     * Jumlah pendaftar (Lunas) untuk SEMUA event milik satu UKM dalam satu
+     * query. Dipakai daftar event admin supaya tidak terjadi N+1: dulu
+     * countJumlahPendaftar() dipanggil di dalam loop per event.
+     *
+     * @return array<int,int> id_event => jumlah pendaftar
+     */
+    public function countPendaftarPerEvent(int $id_ukm): array
+    {
+        $sql = "SELECT t.id_event, COUNT(*) AS total
+                FROM tiket t
+                INNER JOIN events e    ON t.id_event = e.id_event
+                INNER JOIN admin_ukm ak ON e.id_pembuat = ak.id_admin_ukm
+                WHERE ak.id_ukm = :id_ukm
+                  AND t.status_bayar = 'Lunas'
+                GROUP BY t.id_event";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id_ukm' => $id_ukm]);
+
+        $hasil = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $hasil[(int) $row['id_event']] = (int) $row['total'];
+        }
+
+        return $hasil;
+    }
+
     public function buatTiket(int $id_event, int $id_pengguna, string $status): array
     {
         do {

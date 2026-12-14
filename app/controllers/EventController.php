@@ -136,9 +136,11 @@ class EventController
         }
         $daftarEvent = [];
         $events = $this->eventModel->getEventByIdUkm($_SESSION['user']['id_ukm']);
+        // Satu query untuk semua event, bukan satu query per event (N+1).
+        $jumlahPendaftar = $this->tiketModel->countPendaftarPerEvent($_SESSION['user']['id_ukm']);
         foreach ($events as $e) {
             $status = strtotime($e['tanggal_selesai']) >= time() ? 'Aktif' : 'Selesai';
-            $peserta = $this->tiketModel->countJumlahPendaftar($e['id_event']);
+            $peserta = $jumlahPendaftar[(int) $e['id_event']] ?? 0;
             $daftarEvent[] = [
                 'id_event' => $e['id_event'],
                 'nama' => $e['nama_event'],

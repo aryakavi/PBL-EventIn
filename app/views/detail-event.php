@@ -37,7 +37,7 @@ if (isset($ev)) {
                 <div class="event-detail-main">
                     <div class="event-hero-banner">
                         <img
-                            src="<?= e($storageModel->getImage($ev['poster'])) ?>"
+                            src="<?= e($storageModel->getImage($ev['poster'], 900)) ?>"
                             alt="<?= e($ev['nama_event']) ?>">
                     </div>
 
@@ -46,7 +46,7 @@ if (isset($ev)) {
                     <div class="organizer-bar">
                         <span class="organizer-badge">
                             <img
-                                src="<?= e($storageModel->getImage($ev['logo'])) ?>"
+                                src="<?= e($storageModel->getImage($ev['logo'], 96)) ?>"
                                 alt="Poster <?= e($ev['nama_event']) ?>">
                         </span>
                         <div class="organizer-info">

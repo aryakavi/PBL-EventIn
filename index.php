@@ -14,8 +14,11 @@ require_once __DIR__ . '/includes/koneksi.php';
 require_once __DIR__ . '/app/controllers/EventController.php';
 
 $page = $_GET['page'] ?? null;
-$eventController = new EventController($pdo);
-$categories = $eventController->getCategory();
+
+// Catatan performa: EventController + daftar kategori sengaja tidak dibuat
+// di sini. Dulu keduanya selalu dijalankan (1 query tambahan) untuk semua
+// route, termasuk halaman yang tidak membutuhkannya. Sekarang dibuat
+// di dalam blok route yang memakai.
 
 if ($page === null) {
     header('Location: ?page=home#hero');
@@ -167,8 +170,11 @@ if ($page === 'tiket') {
         exit;
     }
     require_once __DIR__ . '/app/controllers/PendaftaranController.php';
+    require_once __DIR__ . '/app/models/Category.php';
     $daftarController = new PendaftaranController($pdo);
     $daftarTiket = $daftarController->fetchHalamanTiket($_SESSION['user']['id_pengguna']);
+    // View tiket-saya memakai $categories untuk filter kategori.
+    $categories = (new Category($pdo))->getAll();
     require __DIR__ . '/app/views/tiket-saya.php';
 }
 
@@ -184,7 +190,11 @@ if ($page === 'detail_event') {
         header('Location: ?page=home');
         exit;
     }
+    $eventController = new EventController($pdo);
     $ev = $eventController->getDetailEvent((int) $_POST['id_event']);
+    // Halaman hanya membaca data; lepaskan lock sesi supaya request lain
+    // (tab/unduhan bersamaan) tidak antre menunggu halaman ini selesai.
+    session_write_close();
     require __DIR__ . '/app/views/detail-event.php';
 }
 
@@ -363,6 +373,7 @@ if ($page === 'konfirmasi_pembayaran') {
 
 
 if ($page === 'admin/event') {
+    $eventController = new EventController($pdo);
     $eventController->fetchHalamanEventAdmin();
     exit;
 }
@@ -380,6 +391,7 @@ if ($page === 'admin/tambah-event') {
     }
 
     if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+        $eventController = new EventController($pdo);
         $result = $eventController->addEvent($_POST);
     }
 
@@ -399,6 +411,7 @@ if ($page === 'admin/update-event') {
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $eventController = new EventController($pdo);
         $eventController->updateEvent($_POST);
     }
 
@@ -526,14 +539,21 @@ if ($page === 'home') {
             exit;
         }
     }
+    // Halaman publik: tidak ada penulisan sesi setelah titik ini, jadi lock
+    // sesi dilepas lebih awal. Request lain dari user yang sama (tab kedua,
+    // unduhan tiket) tidak perlu antre sampai halaman ini selesai dirender.
+    session_write_close();
+
     require_once __DIR__ . '/app/controllers/DashboardController.php';
 
+    $eventController = new EventController($pdo);
     $dashboardController = new DashboardController($pdo);
 
     $eventsDb = $eventController->index();
     $orgs = $dashboardController->getUkm();
     $stats = $dashboardController->index();
     $featured = $dashboardController->recentEvent();
+    $categories = $eventController->getCategory();
     array_unshift(
         $categories,
         ['nama_kategori' => 'Semua']

@@ -5,9 +5,11 @@ require_once __DIR__ . '/../models/Event.php';
 require_once __DIR__ . '/../models/Ukm.php';
 require_once __DIR__ . '/../models/AdminUkm.php';
 require_once __DIR__ . '/../models/KetuaUmum.php';
+require_once __DIR__ . '/../models/Cache.php';
 
 class AuthController
 {
+    private PDO $pdo;
     private User $userModel;
     private Event $eventModel;
     private Ukm $ukmModel;
@@ -16,6 +18,7 @@ class AuthController
 
     public function __construct(PDO $pdo)
     {
+        $this->pdo = $pdo;
         $this->userModel = new User($pdo);
         $this->eventModel = new Event($pdo);
         $this->ukmModel = new Ukm($pdo);
@@ -280,9 +283,20 @@ class AuthController
 
     public function cardStatistic(): array|null
     {
-        return [
-            "jumlah_peserta" => $this->userModel->countPesertaMhs(),
-            "jumlah_event" => $this->eventModel->countEvent()
-        ];
+        // Dua COUNT digabung jadi satu round-trip + cache 60 detik. Halaman
+        // login/daftar tidak butuh angka yang selalu segar.
+        return Cache::ingat('statistik-auth', 60, function () {
+            $sql = "SELECT
+                        (SELECT COUNT(*) FROM pengguna
+                          WHERE role = 'pengguna' AND nim IS NOT NULL) AS peserta,
+                        (SELECT COUNT(*) FROM events) AS event";
+
+            $row = $this->pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
+
+            return [
+                "jumlah_peserta" => (int) ($row['peserta'] ?? 0),
+                "jumlah_event"   => (int) ($row['event'] ?? 0),
+            ];
+        });
     }
 }

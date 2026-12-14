@@ -94,8 +94,22 @@ class Storage
         return $response !== false && $status >= 200 && $status < 300;
     }
 
-    public function getImage(string $path)
+    /**
+     * URL publik gambar di Supabase Storage.
+     *
+     * $lebar diisi untuk gambar yang tampil kecil (kartu event, logo). Supabase
+     * lalu mengirim versi yang sudah diperkecil (WebP), bukan file asli 475 KB.
+     * Tanpa $lebar, URL lama tetap dipakai (mis. bukti pembayaran yang harus
+     * dibaca petugas dalam ukuran penuh).
+     */
+    public function getImage(string $path, ?int $lebar = null)
     {
+        if ($lebar !== null && $lebar > 0) {
+            return $this->supabaseUrl . '/storage/v1/render/image/public/'
+                . $this->bucket . '/' . $path
+                . '?width=' . $lebar . '&quality=75&format=webp';
+        }
+
         return $this->supabaseUrl . '/storage/v1/object/public/'
             . $this->bucket . '/' . $path;
     }

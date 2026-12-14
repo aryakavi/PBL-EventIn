@@ -56,7 +56,7 @@ foreach ($daftarTiket as $t) {
         'judul'    => $t['nama_event'],
         'tanggal'  => format_tanggal($t['tanggal_mulai']),
         'lokasi'   => $t['lokasi'],
-        'gambar'   => $storageModel->getImage($t['poster']),
+        'gambar'   => $storageModel->getImage($t['poster'], 480),
         'kode'     => $t['kode_qr'],
         'pemilik'  => $_SESSION['user']['nama'],
         'nim'      => $t['nim'] ?? '-',

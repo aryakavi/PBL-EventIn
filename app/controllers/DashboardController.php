@@ -3,8 +3,10 @@ require_once __DIR__ . '/../models/Event.php';
 require_once __DIR__ . '/../models/Ukm.php';
 require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/Tiket.php';
+require_once __DIR__ . '/../models/Cache.php';
 class DashboardController
 {
+    private PDO $pdo;
     private Ukm $ukmModel;
     private User $pesertaModel;
     private Event $eventModel;
@@ -12,23 +14,38 @@ class DashboardController
 
     public function __construct(PDO $pdo)
     {
+        $this->pdo = $pdo;
         $this->ukmModel = new Ukm($pdo);
         $this->pesertaModel = new User($pdo);
         $this->eventModel = new Event($pdo);
         $this->tiketModel = new Tiket($pdo);
     }
 
+    /**
+     * Statistik hero landing page.
+     *
+     * Tiga COUNT dulu dikirim sebagai tiga round-trip terpisah ke database.
+     * Sekarang satu query, ditambah cache 60 detik: angka ini tidak perlu
+     * real-time, dan satu round-trip ke Supabase jauh lebih mahal daripada
+     * hitungannya sendiri.
+     */
     public function index(): array|null
     {
-        $totalPeserta = $this->pesertaModel->countPesertaMhs();
-        $totalEvent = $this->eventModel->countEvent();
-        $totalUKM = $this->ukmModel->countUKM();
+        return Cache::ingat('statistik-home', 60, function () {
+            $sql = "SELECT
+                        (SELECT COUNT(*) FROM pengguna
+                          WHERE role = 'pengguna' AND nim IS NOT NULL) AS peserta,
+                        (SELECT COUNT(*) FROM events) AS event,
+                        (SELECT COUNT(*) FROM ukm)    AS ukm";
 
-        return [
-            [$totalPeserta, 'Peserta Aktif'],
-            [$totalEvent, 'Event Terdaftar'],
-            [$totalUKM, 'Organisasi Kampus'],
-        ];
+            $row = $this->pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
+
+            return [
+                [(int) ($row['peserta'] ?? 0), 'Peserta Aktif'],
+                [(int) ($row['event'] ?? 0), 'Event Terdaftar'],
+                [(int) ($row['ukm'] ?? 0), 'Organisasi Kampus'],
+            ];
+        });
     }
 
     public function recentEvent(): array|null
@@ -38,7 +55,11 @@ class DashboardController
 
     public function getUkm(): array|null
     {
-        return $this->ukmModel->getUkmEvent();
+        // Daftar organisasi + jumlah event-nya nyaris statis; cache 60 detik
+        // menghilangkan satu query GROUP BY pada setiap kunjungan landing.
+        return Cache::ingat('ukm-home', 60, function () {
+            return $this->ukmModel->getUkmEvent();
+        });
     }
 
     public function fetchDashboardAdmin()

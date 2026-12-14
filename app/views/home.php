@@ -109,7 +109,7 @@
 
             <div class="event-grid" id="event-grid">
                 <?php foreach ($eventsDb as $ev):
-                    $img = $storageModel->getImage($ev['poster']) ?>
+                    $img = $storageModel->getImage($ev['poster'], 600) ?>
                     <article class="event-card"
                         data-category="<?= e($ev['nama_kategori']) ?>" style="display: <?= strtotime($ev['tanggal_mulai']) < time() ? 'none' : '' ?>;">
                         <div class="event-cover cover-<?= $ev['id_event'] ?>"
@@ -189,7 +189,7 @@
                 <?php foreach ($orgs as $org): ?>
                     <div class="org-card">
                         <img class="org-logo"
-                            src="<?= e($storageModel->getImage($org['logo'])) ?>"
+                            src="<?= e($storageModel->getImage($org['logo'], 96)) ?>"
                             alt="Logo <?= e($org['nama_ukm']) ?>">
                         <div>
                             <strong><?= e($org['nama_ukm']) ?></strong>
