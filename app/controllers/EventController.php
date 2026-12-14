@@ -234,4 +234,31 @@ class EventController
         header('Location: ?page=admin/event');
         exit;
     }
+
+    public function hapusEvent(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ?page=admin/event');
+            exit;
+        }
+
+        $id_event = (int) ($_POST['id_event'] ?? 0);
+        $id_ukm = (int) ($_SESSION['user']['id_ukm'] ?? 0);
+
+        if ($id_event <= 0 || $id_ukm <= 0) {
+            header('Location: ?page=admin/event');
+            exit;
+        }
+
+        $berhasil = $this->eventModel->softDelete($id_event, $id_ukm);
+
+        if (!$berhasil) {
+            $_SESSION['hapusMessage'] = 'Event ini masih aktif dan memiliki pendaftar';
+        } else {
+            $_SESSION['hapusMessage'] = 'Event berhasil dihapus.';
+        }
+
+        header('Location: ?page=admin/event');
+        exit;
+    }
 }

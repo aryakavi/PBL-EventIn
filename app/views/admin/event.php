@@ -57,6 +57,12 @@ $pageUrl = static function (int $p) use ($queryParams): string {
         </script>
     <?php unset($_SESSION['addEvent']);
     } ?>
+    <?php if (isset($_SESSION['hapusMessage'])) { ?>
+        <script>
+            alert('<?= $_SESSION['hapusMessage'] ?>')
+        </script>
+    <?php unset($_SESSION['hapusMessage']);
+    } ?>
     <?php include __DIR__ . '/../../../includes/admin/navbar.php'; ?>
 
     <div class="layout">
@@ -141,7 +147,15 @@ $pageUrl = static function (int $p) use ($queryParams): string {
                                             <?= icon('eye-open') ?>
                                         </a>
 
-                                        <a href="#" class="icon-btn" title="Hapus"><?= icon('trash') ?></a>
+                                        <form method="POST" action="?page=admin/hapus-event">
+                                            <input type="hidden" name="id_event"
+                                                value="<?= $ev['id_event'] ?>">
+
+                                            <button type="submit" class="icon-btn" title="Hapus">
+                                                <?= icon('trash') ?>
+                                            </button>
+                                        </form>
+
                                     </td>
                                 </tr>
 

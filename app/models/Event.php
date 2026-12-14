@@ -114,7 +114,7 @@ class Event
         LEFT JOIN kategori_event k on e.id_kategori = k.id_kategori
         INNER JOIN admin_ukm ak on e.id_pembuat= ak.id_admin_ukm
         INNER JOIN ukm u on ak.id_ukm = u.id_ukm
-        WHERE u.id_ukm = :id_ukm";
+        WHERE u.id_ukm = :id_ukm AND e.deleted_at is null";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             'id_ukm' => $idUkm
@@ -441,5 +441,35 @@ class Event
             'success' => $stmt->rowCount() >= 0,
             'message' => 'Event berhasil diperbarui.'
         ];
+    }
+
+    public function softDelete(int $id_event, int $id_ukm): bool
+    {
+        $sql = "UPDATE events
+            SET deleted_at = NOW()
+            WHERE id_event = :id_event
+            AND id_pembuat IN (
+                SELECT id_admin_ukm
+                FROM admin_ukm
+                WHERE id_ukm = :id_ukm
+            )
+            AND deleted_at IS NULL
+            AND (
+                tanggal_selesai < NOW()
+                OR NOT EXISTS (
+                    SELECT 1
+                    FROM tiket
+                    WHERE tiket.id_event = events.id_event
+                )
+            )";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            ':id_event' => $id_event,
+            ':id_ukm'   => $id_ukm
+        ]);
+
+        return $stmt->rowCount() > 0;
     }
 }
