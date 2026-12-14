@@ -30,7 +30,7 @@ $footerSection = static function (string $hash) use ($base, $activeNav): string 
     <div class="footer-grid">
         <div class="footer-col footer-brand">
             <div class="footer-logo">
-                <span class="footer-logo-mark">EI</span>
+                <img class="footer-logo-mark" src="<?= e($base . 'assets/img/logo-eventin.png') ?>" alt="" width="28" height="28" loading="lazy">
                 <span class="footer-logo-name">EventIn</span>
             </div>
             <p>Platform manajemen dan penemuan event terbaik untuk seluruh sivitas akademika kampus.</p>

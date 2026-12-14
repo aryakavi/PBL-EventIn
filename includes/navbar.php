@@ -21,7 +21,7 @@ $user = $_SESSION['user'] ?? null;
 ?>
 <header class="navbar">
     <a class="brand" href="<?= e($routes['home']) ?>">
-        <span class="brand-mark">EI</span>
+        <img class="brand-mark" src="<?= e($base . 'assets/img/logo-eventin.png') ?>" alt="" width="36" height="36" loading="eager">
         <span class="brand-name">EventIn</span>
     </a>
 

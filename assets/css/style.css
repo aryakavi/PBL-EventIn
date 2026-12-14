@@ -16,6 +16,9 @@
     --page: #f8fafc;
     --white: #ffffff;
     --navy: #1e1b4b;
+    --accent: #ef3b5c;
+    --accent-dark: #d61f45;
+    --accent-soft: #fff1f4;
     --orange: #f97316;
     --orange-dark: #ea580c;
     --purple-bg: #f3e8ff;
@@ -163,14 +166,12 @@ button {
 .brand-mark {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     border-radius: 8px;
-    background: var(--navy);
-    color: var(--white);
-    font-family: var(--mono);
-    font-weight: 700;
-    font-size: 14px;
+    background: var(--white);
+    object-fit: contain;
+    overflow: hidden;
 }
 
 .brand-name {
@@ -2760,15 +2761,16 @@ button {
     flex: none;
     width: 48px;
     height: 48px;
+    padding: 4px;
     border-radius: 8px;
-    background: var(--gray-100);
+    background: var(--white);
     border: 1px solid var(--border);
     font-family: var(--mono);
     font-size: 13px;
     font-weight: 700;
     color: var(--slate-500);
-    /* Foto/logo memenuhi kotak persegi, bukan menyisakan ruang kosong. */
-    object-fit: cover;
+    /* Logo tampil utuh di dalam kotak tanpa terpotong (zoom out). */
+    object-fit: contain;
     object-position: center;
     overflow: hidden;
 }
@@ -2872,7 +2874,7 @@ button {
     flex-direction: column;
     gap: 12px;
     width: 100%;
-    max-width: 900px;
+    max-width: 100%;
     padding: 20px 24px;
     border-radius: 12px;
     background: var(--white);
@@ -2946,13 +2948,11 @@ button {
 .footer-logo-mark {
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 4px;
-    background: var(--navy);
-    color: var(--white);
-    font-family: var(--mono);
-    font-size: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--white);
+    object-fit: contain;
 }
 
 .footer-logo-name {
@@ -3022,6 +3022,124 @@ button {
     border-top: 1px solid var(--border);
     font-size: 13px;
     color: var(--slate-400);
+}
+
+/* ==========================================================
+   Penyegaran tampilan landing (CSS saja, tanpa library baru)
+   ========================================================== */
+
+/* Hero: gradasi aksen + tekstur titik halus */
+.hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-image:
+        radial-gradient(880px 420px at 10% -15%, rgba(239, 59, 92, .38), transparent 62%),
+        radial-gradient(720px 380px at 88% 8%, rgba(124, 58, 237, .3), transparent 62%),
+        linear-gradient(-1.4766deg, #475569 0%, #0f172a 92%);
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgba(255, 255, 255, .16) 1px, transparent 1px);
+    background-size: 22px 22px;
+    opacity: .35;
+    pointer-events: none;
+}
+
+.hero .hero-tag {
+    background: rgba(239, 59, 92, .16);
+    border-color: rgba(255, 141, 163, .45);
+    color: #ffe4ea;
+}
+
+.hero h1 {
+    letter-spacing: -.02em;
+    text-wrap: balance;
+}
+
+.hero-actions .btn-primary {
+    background: var(--accent);
+    box-shadow: 0 10px 20px rgba(239, 59, 92, .35);
+}
+
+.hero-actions .btn-primary:hover {
+    background: var(--accent-dark);
+}
+
+.stat-card {
+    transition: transform .18s ease, background-color .18s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, .12);
+}
+
+/* Aksen kecil di judul tiap section landing */
+body#hero .section-header h2 {
+    position: relative;
+    padding-left: 14px;
+}
+
+body#hero .section-header h2::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 4px;
+    height: 1.05em;
+    border-radius: 999px;
+    transform: translateY(-50%);
+    background: linear-gradient(180deg, var(--accent), #f97316);
+}
+
+/* Kartu event */
+.event-cover {
+    transition: filter .25s ease;
+}
+
+.event-card:hover .event-cover {
+    filter: saturate(1.08) brightness(1.04);
+}
+
+.event-badge {
+    color: var(--accent-dark);
+}
+
+.price {
+    color: var(--accent-dark);
+}
+
+/* Kartu organisasi */
+.org-card {
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.org-card:hover {
+    transform: translateY(-2px);
+    border-color: #fbd0da;
+    box-shadow: 0 14px 24px rgba(15, 23, 42, .07);
+}
+
+/* CTA akhir */
+.final-cta {
+    background-image:
+        radial-gradient(560px 320px at 15% 0%, rgba(239, 59, 92, .35), transparent 65%),
+        radial-gradient(520px 300px at 85% 100%, rgba(124, 58, 237, .35), transparent 65%),
+        linear-gradient(-0.9787deg, #475569 34.04%, #0f172a 96.376%);
+}
+
+/* Aksesibilitas fokus keyboard */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
 }
 
 /* ==========================================================
