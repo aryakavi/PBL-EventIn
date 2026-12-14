@@ -80,6 +80,43 @@ class PendaftaranController
         return $this->tiketModel->getTiketByUserID($id_pengguna);
     }
 
+    /**
+     * Unduh E-Tiket dalam bentuk PDF (QR + kode unik).
+     * Hanya untuk tiket milik peserta yang login dan sudah lunas.
+     */
+    public function unduhTiket(int $id_tiket): void
+    {
+        if (!isset($_SESSION['user']['id_pengguna'])) {
+            header('Location: ?page=login');
+            exit;
+        }
+
+        $id_pengguna = (int) $_SESSION['user']['id_pengguna'];
+        $tiket = $id_tiket > 0
+            ? $this->tiketModel->getTiketSiapUnduh($id_tiket, $id_pengguna)
+            : false;
+
+        if (!$tiket) {
+            $_SESSION['flash_tiket'] = [
+                'success' => false,
+                'message' => 'Tiket tidak ditemukan atau bukan milik akun Anda.'
+            ];
+            header('Location: ?page=tiket');
+            exit;
+        }
+
+        if (($tiket['status_bayar'] ?? '') !== 'Lunas') {
+            $_SESSION['flash_tiket'] = [
+                'success' => false,
+                'message' => 'E-Tiket baru bisa diunduh setelah pembayaran diverifikasi (status Lunas).'
+            ];
+            header('Location: ?page=tiket');
+            exit;
+        }
+
+        require __DIR__ . '/../views/tiket-pdf.php';
+    }
+
     public function fetchHalamanQr($id_ukm, ?int $idEvent = null)
     {
         $daftarQrEvent = $this->eventModel->getEventByIdUkm($id_ukm);

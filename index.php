@@ -162,10 +162,21 @@ if ($page === 'admin') {
 }
 
 if ($page === 'tiket') {
+    if (!isset($_SESSION['user']['id_pengguna'])) {
+        header('Location: ?page=login');
+        exit;
+    }
     require_once __DIR__ . '/app/controllers/PendaftaranController.php';
     $daftarController = new PendaftaranController($pdo);
     $daftarTiket = $daftarController->fetchHalamanTiket($_SESSION['user']['id_pengguna']);
     require __DIR__ . '/app/views/tiket-saya.php';
+}
+
+if ($page === 'unduh-tiket') {
+    require_once __DIR__ . '/app/controllers/PendaftaranController.php';
+    $tiketController = new PendaftaranController($pdo);
+    $tiketController->unduhTiket((int) ($_GET['id'] ?? 0));
+    exit;
 }
 
 if ($page === 'detail_event') {

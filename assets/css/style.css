@@ -1306,6 +1306,38 @@ button {
     height: 15px;
 }
 
+.ticket-actions .btn.is-disabled,
+.ticket-actions .btn.is-disabled:hover {
+    opacity: .55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.ticket-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+}
+
+.ticket-notice.is-error {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.ticket-notice.is-info {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1e40af;
+}
+
 /* ===== Halaman Konfirmasi Status Pembayaran ===== */
 .confirm-container {
     max-width: 980px;

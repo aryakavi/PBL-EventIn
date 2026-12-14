@@ -50,6 +50,7 @@ foreach ($daftarTiket as $t) {
     }
     $tiketTampilan[] = [
         'id'       => 'tiket-' . $t['id_tiket'],
+        'id_tiket' => (int) $t['id_tiket'],
         'kategori' => mb_strtolower($t['nama_kategori']),
         'status'   => $status,
         'judul'    => $t['nama_event'],
@@ -72,6 +73,10 @@ $jmlStatus = ['aktif' => 0, 'selesai' => 0, 'ditolak' => 0, 'kadaluarsa'=>0, 'me
 foreach ($daftarTiket as $t) {
     $jmlStatus[$t['status']]++;
 }
+
+// Pesan dari proses unduh e-tiket (tidak ditemukan / belum lunas).
+$flashTiket = $_SESSION['flash_tiket'] ?? null;
+unset($_SESSION['flash_tiket']);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -105,6 +110,13 @@ foreach ($daftarTiket as $t) {
                 Sinkronisasi Tiket
             </button>
         </div>
+
+        <!-- Pesan hasil unduh e-tiket -->
+        <?php if (!empty($flashTiket)): ?>
+            <div class="ticket-notice <?= !empty($flashTiket['success']) ? 'is-info' : 'is-error' ?>">
+                <span><?= e($flashTiket['message'] ?? '') ?></span>
+            </div>
+        <?php endif; ?>
 
         <!-- Bar Tab Status & Pencarian -->
         <div class="ticket-toolbar">
@@ -211,7 +223,11 @@ foreach ($daftarTiket as $t) {
                             </div>
 
                             <div class="ticket-actions">
-                                <a href="#" class="btn btn-primary"><?= icon('download') ?> Unduh E-Tiket (PDF)</a>
+                                <?php if (in_array($t['status'], ['aktif', 'selesai'], true)): ?>
+                                    <a href="?page=unduh-tiket&amp;id=<?= (int) $t['id_tiket'] ?>" class="btn btn-primary"><?= icon('download') ?> Unduh E-Tiket (PDF)</a>
+                                <?php else: ?>
+                                    <span class="btn btn-outline is-disabled" aria-disabled="true" title="Tersedia setelah pembayaran diverifikasi"><?= icon('download') ?> Unduh E-Tiket (PDF)</span>
+                                <?php endif; ?>
                                 <a href="#" class="btn btn-outline"><?= icon('calendar') ?> Simpan ke Google Calendar</a>
                                 <a href="#" class="btn btn-outline"><?= icon('map') ?> Panduan Lokasi Gedung</a>
                             </div>
